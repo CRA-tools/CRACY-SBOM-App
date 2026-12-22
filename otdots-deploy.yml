@@ -1,0 +1,811 @@
+# OtDots platform, for running the CRACY SBOM App.
+# Install and upgrade with install.sh (README.md, "Install OtDots"): it puts this file in
+# ~/otdots-deploy and writes .env beside it, once, with the console address and this
+# install's own database passwords (OTDOTS_CLICKHOUSE_PASSWORD, OTDOTS_POSTGRES_PASSWORD,
+# OTDOTS_POSTGRES_APP_PASSWORD). Keep .env private; never share it.
+# Data, licence and keys stay on the host under ~/otdots.
+#
+# Security: all internal service ports are bound to 127.0.0.1 to prevent direct internet access.
+# Only nginx (443), NATS (4222), and VerneMQ (8883) are externally accessible.
+# NATS 4222 is intentionally open — protected by mTLS + JWT auth.
+
+# Shared bridge network for intra-service DNS
+networks:
+  app-network:
+    driver: bridge
+  # Internal network for the per-app IDE containers: no gateway to the
+  # outside, so their ONLY egress is the ide-egress proxy (npm allowlist).
+  # The edge attaches datum-ide-<app_xuid> containers here (it prefers the
+  # ide-router network whose name contains "ide-net").
+  ide-net:
+    driver: bridge
+    internal: true
+
+volumes:
+  ramdisk:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=16m,uid=1000
+
+# Container logs are bounded (REQ-005 D190): json-file, DOCKER_LOG_MAX_SIZE x
+# DOCKER_LOG_MAX_FILE per container (default 10 MB x 5). Every service below
+# uses it; containers the platform starts itself follow the Docker daemon's
+# settings (set log-opts in /etc/docker/daemon.json on such a host).
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "${DOCKER_LOG_MAX_SIZE:-10m}"
+    max-file: "${DOCKER_LOG_MAX_FILE:-5}"
+
+services:
+  # --------------------------------------
+  # Core Dgraph Zero
+  # --------------------------------------
+  core-zero:
+    logging: *default-logging
+    image: dgraph/dgraph:v25.4.1
+    container_name: core-dgraph-zero
+    networks:
+      - app-network
+    command: "dgraph zero --my=core-zero:5080"
+    volumes:
+      - ~/otdots/datumcore/dgraph/zero:/dgraph
+    ports:
+      - "127.0.0.1:5080:5080"
+      - "127.0.0.1:6080:6080"
+
+  # --------------------------------------
+  # Core Dgraph Alpha
+  # --------------------------------------
+  core-alpha:
+    logging: *default-logging
+    image: dgraph/dgraph:v25.4.1
+    container_name: core-dgraph-alpha
+    depends_on:
+      - core-zero
+    networks:
+      - app-network
+    command: "dgraph alpha --my=core-alpha:7080 --zero=core-zero:5080 --security whitelist=0.0.0.0/0"
+    volumes:
+      - ~/otdots/datumcore/dgraph/alpha:/dgraph
+    ports:
+      - "127.0.0.1:7080:7080"
+      - "127.0.0.1:9080:9080"
+      - "127.0.0.1:9090:8080"
+
+  # --------------------------------------
+  # Edge Dgraph Zero
+  # --------------------------------------
+  edge-zero:
+    logging: *default-logging
+    image: dgraph/dgraph:v25.4.1
+    container_name: edge-dgraph-zero
+    networks:
+      - app-network
+    command: "dgraph zero --my=edge-zero:5080"
+    volumes:
+      - ~/otdots/datumedge/dgraph/zero:/dgraph
+    ports:
+      - "127.0.0.1:5081:5080"
+      - "127.0.0.1:6081:6080"
+
+  # --------------------------------------
+  # Edge Dgraph Alpha
+  # --------------------------------------
+  edge-alpha:
+    logging: *default-logging
+    image: dgraph/dgraph:v25.4.1
+    container_name: edge-dgraph-alpha
+    depends_on:
+      edge-zero:
+        condition: service_started
+      core-init:
+        condition: service_completed_successfully
+    networks:
+      - app-network
+    # ACL on (REQ-005 Stage 3 step 5): the script (datumcommon/dgraphacl
+    # AlphaScript — keep the text identical, a test compares them) writes the
+    # CoreEdge's own HMAC secret into its secrets/dgraph-acl on first start, then
+    # runs the alpha with --acl. The edge logs in as galaxy groot and rotates its
+    # default password (D64, D73). Only dgraph-acl/ is bound, never the
+    # credential store beside it.
+    command: ["sh", "-c", "umask 077; f=/dgraph-acl/hmac_secret; if [ ! -s \"$$f\" ]; then head -c 192 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 64 > \"$$f.tmp\" && chown \"$$(stat -c %u:%g /dgraph-acl)\" \"$$f.tmp\" && mv \"$$f.tmp\" \"$$f\"; fi; exec dgraph alpha --my=edge-alpha:7080 --zero=edge-zero:5080 --security whitelist=0.0.0.0/0 --acl \"secret-file=$$f\""]
+    volumes:
+      - ~/otdots/datumedge/dgraph/alpha:/dgraph
+      - ~/otdots/datumedge/coreedge-xuid/secrets/dgraph-acl:/dgraph-acl
+    ports:
+      - "127.0.0.1:7081:7080"
+      - "127.0.0.1:9081:9080"
+      - "127.0.0.1:9091:8080"
+
+  # --------------------------------------
+  # ClickHouse
+  # --------------------------------------
+  clickhouse:
+    logging: *default-logging
+    image: clickhouse/clickhouse-server:25.5
+    container_name: clickhouse
+    networks:
+      - app-network
+    environment:
+      - CLICKHOUSE_USER=datumspace
+      # SECRET (rotate for real prod). This is the ClickHouse account password.
+      # datumcore connects with the same value via CLICKHOUSE_PASS below — keep
+      # the two in sync or OLAP writes fail auth. Generate: openssl rand -hex 24
+      - CLICKHOUSE_PASSWORD=${OTDOTS_CLICKHOUSE_PASSWORD:?set OTDOTS_CLICKHOUSE_PASSWORD in .env (install.sh writes it)}
+      # The CoreEdge creates each org's database and user (REQ-005 D50, orgdb).
+      - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+    volumes:
+      - ~/otdots/datumcore/clickhouse/data:/var/lib/clickhouse
+      - ~/otdots/datumcore/clickhouse/log:/var/log/clickhouse
+    ports:
+      - "127.0.0.1:9000:9000" # native TCP
+      - "127.0.0.1:8123:8123" # HTTP interface
+
+  # --------------------------------------
+  # NATS Broker (datumspace image)
+  # --------------------------------------
+  nats:
+    logging: *default-logging
+    image: otdots/datumbroker:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: datum-broker
+    networks:
+      - app-network
+    volumes:
+      - ~/otdots/datumcore/nats/data:/data
+      - ~/otdots/datumcore/nats/config:/etc/nats
+      # The NSC store (operator/account/user seeds): without it a recreated
+      # container mints a new operator and every saved credential is refused.
+      - ~/otdots/datumcore/nats/nsc:/nsc/nats
+    ports:
+      - "4222:4222" # client port — intentionally exposed; protected by mTLS + JWT
+      - "127.0.0.1:8999:8999" # websocket port — localhost only, nginx proxies /ws-nats/
+    healthcheck:
+      # Written by init-nats.sh only after it has checked that the AUTH account
+      # carries the auth callout (a broker without it lets browsers in on the
+      # sentinel's deny-all login: every console subject refused). Same as dev.
+      test: ["CMD", "test", "-f", "/tmp/broker-ready"]
+      interval: 5s
+      timeout: 2s
+      retries: 20
+      start_period: 5s
+
+  # --------------------------------------
+  # Frontend (Next.js SSR) - datumspace image
+  # --------------------------------------
+  frontend:
+    logging: *default-logging
+    image: otdots/datumfrontend:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: frontend
+    networks:
+      - app-network
+    environment:
+      - NODE_ENV=production
+    ports:
+      - "127.0.0.1:3000:3000" # Next.js default
+
+  # --------------------------------------
+  # NGINX reverse proxy (host mode for TLS) - datumspace image
+  # --------------------------------------
+  nginx:
+    logging: *default-logging
+    image: otdots/datumwebserver:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: datumwebserver
+    network_mode: host # keep host mode so :443 works for your certs
+    # The broker writes ca.pem/sslCert.pem into the certs folder below on its
+    # first start (init-nats.sh), and marks itself healthy only after that. On a
+    # fresh host nginx started before them, failed on "cannot load certificate"
+    # and stayed down (licence rehearsal 2026-12-05, REQ-001 CORE-D18 (6)).
+    depends_on:
+      nats:
+        condition: service_healthy
+    # After a reboot Docker restarts it without depends_on; the certificates are
+    # in the host folder by then, and a failed start retries.
+    restart: unless-stopped
+    volumes:
+      - ~/otdots/datumcore/nats/config/certs:/etc/nginx/certs:ro
+      # Static app frontends (app_static_deploy writes <datumspace>/apps-www)
+      - ~/otdots/apps-www:/var/www/apps:ro
+      # Your certificates (core-init creates the folder): fullchain.pem +
+      # privkey.pem for the console, apps-fullchain.pem + apps-privkey.pem for
+      # the apps address (REQ-002 APP-102). Empty: self-signed.
+      - ~/otdots/nginx/external-certs:/etc/nginx/external-certs:ro
+    environment:
+      - MODE=development
+      - NGINX_LOG_RETAIN_DAYS=${NGINX_LOG_RETAIN_DAYS:-14}
+      # Apps on their own web address (REQ-002 APP-102; set them in the
+      # .env beside this file): the same three settings core and the edges read.
+      - OTDOTS_CONSOLE_ORIGIN=${OTDOTS_CONSOLE_ORIGIN:-}
+      - OTDOTS_APPS_DOMAIN=${OTDOTS_APPS_DOMAIN:-}
+      - OTDOTS_APPS_HOST=${OTDOTS_APPS_HOST:-}
+
+  # --------------------------------------
+  # Browser IDE stack (ide-router + ide-egress, plus the per-app IDE image the
+  # edge spawns on demand). Starts with the rest of the stack on a plain
+  # `docker compose up`. If the IDE images are ever missing and a user opens the
+  # IDE, the edge still replies with a graceful "IDE not available on this
+  # deployment" message rather than a raw docker error (appmgr/node/ide_container.go).
+  #
+  # IDE router — the Docker-DNS hop between nginx and the per-app IDE containers.
+  # nginx runs in host mode and cannot resolve datum-ide-<app_xuid>, so it
+  # proxies /ide/<app_xuid>/ here. MODE=development above resolves to
+  # IDE_HOST=localhost / IDE_PORT=3199 (services/nginx/init-nginx.sh) — keep the
+  # published port below in sync. The edge attaches each per-app IDE container to
+  # THIS container's ide-net (the network whose name contains "ide-net"), so
+  # without the router the IDE can't start.
+  #
+  # The per-app image is resolved by the edge like its own runtime image — infer
+  # the tag from its container, then otdots/datumide:<tag> under
+  # EDGE_IMAGE_MODE=remote — so no IDE image env is needed. The datumide-image
+  # puller below warms it; for a local build instead, `make ide-docker-build`
+  # (tags datumide:latest) with EDGE_IMAGE_MODE=local.
+  #
+  # The router/egress images (otdots/datumiderouter, otdots/datumideegress) bake
+  # in services/ide/{router.conf,squid.conf}, so this prod stack needs no
+  # host-mounted config and no repo checkout — it just pulls them like every
+  # other otdots/* image. Dev mounts the raw configs instead
+  # (development/dockercompose/dev-service.yml); rebuild/push with
+  # `make docker-push` after editing either .conf.
+  # --------------------------------------
+  ide-router:
+    logging: *default-logging
+    image: otdots/datumiderouter:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: ide-router
+    # The router proxies; it never forwards packets between the networks it
+    # joins (app-network, ide-net and every app's own network, APP-81).
+    sysctls:
+      net.ipv4.ip_forward: "0"
+    networks:
+      - app-network # reachable by nginx (bridge modes) / host port (dev)
+      - ide-net # reaches the per-app IDE containers
+    ports:
+      - "127.0.0.1:3199:3000" # host-mode nginx reaches the router via localhost
+    restart: on-failure
+
+  # --------------------------------------
+  # IDE egress proxy — npm-only allowlist (services/ide/squid.conf, baked into
+  # otdots/datumideegress). The per-app IDE containers sit on the internal
+  # ide-net with no route out; this proxy is their only exit and it forwards
+  # only to npm registries.
+  # --------------------------------------
+  ide-egress:
+    logging: *default-logging
+    image: otdots/datumideegress:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: ide-egress
+    networks:
+      - ide-net # where the IDE containers reach it
+      - app-network # its own way out to the registries
+    restart: on-failure
+
+  # --------------------------------------
+  # PostgreSQL (persistent, v16)
+  # --------------------------------------
+  postgres:
+    logging: *default-logging
+    image: postgres:16
+    container_name: postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      - POSTGRES_USER=datumspace
+      # SECRET (rotate for real prod). Master password for the shared Postgres
+      # instance. The SAME value is reused in FOUR places — postgres-init
+      # (PGPASSWORD), the kratos DSN, the hydra DSN and core's BACKUP_KRATOS_DSN
+      # and BACKUP_HYDRA_DSN below. Change them all
+      # together or the dependent services can't connect. openssl rand -hex 24
+      - POSTGRES_PASSWORD=${OTDOTS_POSTGRES_PASSWORD:?set OTDOTS_POSTGRES_PASSWORD in .env (install.sh writes it)}
+    networks:
+      - app-network
+    volumes:
+      - ~/otdots/datumcore/postgres/data:/var/lib/postgresql/data
+    # kratos/hydra carry restart policies, so postgres must too: the daemon's
+    # restart policy ignores depends_on, and after a reboot they would otherwise
+    # come back with no database to reach.
+    restart: unless-stopped
+    # Over TCP, never the Unix socket: on a fresh data directory the image
+    # initialises through a temporary server that listens on the socket only,
+    # so a socket check read healthy while postgres-init (TCP) was refused and
+    # kratos/hydra started without their databases (platform-foundation.md).
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U datumspace -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      # A fresh data directory's init now counts against this (the socket check
+      # passed during it); the first passing probe ends the period early.
+      start_period: 60s
+
+  postgres-init:
+    logging: *default-logging
+    image: postgres:16
+    container_name: postgres-init
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - PGHOST=postgres
+      - PGUSER=datumspace
+      # Must equal POSTGRES_PASSWORD on the postgres service above.
+      - PGPASSWORD=${OTDOTS_POSTGRES_PASSWORD:?set OTDOTS_POSTGRES_PASSWORD in .env (install.sh writes it)}
+      - PGDATABASE=postgres
+    # set -e plus the TCP wait: a failed statement fails this job, so compose
+    # never starts kratos/hydra (service_completed_successfully) against a
+    # database that was not created. Before, the job exited 0 when only its last
+    # statement succeeded.
+    command: >
+      bash -c "
+        set -e;
+        for i in {1..60}; do pg_isready -q && break; sleep 1; done;
+        pg_isready;
+        psql -tc \"SELECT 1 FROM pg_database WHERE datname = 'kratosdb'\" | grep -q 1 || psql -c 'CREATE DATABASE kratosdb';
+        psql -tc \"SELECT 1 FROM pg_database WHERE datname = 'hydradb'\" | grep -q 1 || psql -c 'CREATE DATABASE hydradb'
+      "
+    networks:
+      - app-network
+    restart: "no" # Do not restart after completion
+
+  # One-shot install secrets (REQ-001 CORE-D18): makes core's token keys, the
+  # member-erasure, org-signing and org-reservation keys, and the owner-only
+  # folders core, the CoreEdge and nginx bind, when they are missing. It never
+  # replaces a key that is there, so every `docker compose up` after the first
+  # changes nothing; it prints the token keys' fingerprints, never a key. A
+  # folder it cannot write fails it, and core does not start.
+  core-init:
+    logging: *default-logging
+    image: otdots/datumcore:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: core-init
+    network_mode: none
+    command: ["init-secrets", "-core", "/init/core-secrets", "-edge", "/init/coreedge-secrets", "-certs", "/init/external-certs"]
+    volumes:
+      - ~/otdots/datumcore/secrets:/init/core-secrets
+      - ~/otdots/datumedge/coreedge-xuid/secrets:/init/coreedge-secrets
+      - ~/otdots/nginx/external-certs:/init/external-certs
+    restart: "no" # Do not restart after completion
+
+  # --------------------------------------
+  # Kratos / Hydra (DBs, migrations, servers)
+  # --------------------------------------
+
+  kratos:
+    logging: *default-logging
+    image: otdots/datumkratos:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: kratos
+    environment:
+      # DSN password must equal POSTGRES_PASSWORD on the postgres service above.
+      - DSN=postgres://datumspace:${OTDOTS_POSTGRES_PASSWORD:?set OTDOTS_POSTGRES_PASSWORD in .env (install.sh writes it)}@postgres:5432/kratosdb?sslmode=disable&max_conns=20&max_idle_conns=4
+      # REQ-005 D90: only core creates identities (admin API). These override
+      # any kratos.yml, including one generated before the rule.
+      - SELFSERVICE_FLOWS_REGISTRATION_ENABLED=false
+      - SELFSERVICE_METHODS_PROFILE_ENABLED=false
+    command: serve -c /etc/config/kratos/kratos.yml
+    volumes:
+      - ~/otdots/datumcore/kratos:/etc/config/kratos
+    ports:
+      - "127.0.0.1:4433:4433"
+      - "127.0.0.1:4434:4434"
+    depends_on:
+      postgres-init:
+        condition: service_completed_successfully
+    networks:
+      - app-network
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4433/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  hydra:
+    logging: *default-logging
+    image: otdots/datumhydra:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: hydra
+    ports:
+      - "127.0.0.1:4444:4444" # Public port
+      - "127.0.0.1:4445:4445" # Admin port
+      - "127.0.0.1:5555:5555" # Port for hydra token user
+    command: serve -c /etc/config/hydra/hydra.yml all --dev
+    environment:
+      # DSN password must equal POSTGRES_PASSWORD on the postgres service above.
+      - DSN=postgres://datumspace:${OTDOTS_POSTGRES_PASSWORD:?set OTDOTS_POSTGRES_PASSWORD in .env (install.sh writes it)}@postgres:5432/hydradb?sslmode=disable&max_conns=20&max_idle_conns=4
+    volumes:
+      - ~/otdots/datumcore/hydra:/etc/config/hydra
+    depends_on:
+      postgres-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4444/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  # --------------------------------------
+  # Retention jobs (REQ-005 D190): Ory's own cleanup commands, once a day.
+  #   kratos-cleanup removes sessions (with their device IP and user agent) and
+  #   self-service flows that expired more than KRATOS_CLEANUP_KEEP_LAST ago;
+  #   hydra-janitor removes access/refresh tokens and login/consent requests
+  #   that expired more than HYDRA_JANITOR_KEEP_IF_YOUNGER ago (lifespans from
+  #   the server's own hydra.yml, mounted read-only — so hydra-janitor also
+  #   holds that file's secrets.system; kratos-cleanup holds only its DSN).
+  #   Each starts after its server is healthy (its migrations ran). A
+  #   failed run is retried at the next interval. Stop the service to keep rows.
+  # --------------------------------------
+  kratos-cleanup:
+    image: otdots/datumkratos:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: kratos-cleanup
+    environment:
+      - DSN=postgres://datumspace:${OTDOTS_POSTGRES_PASSWORD:?set OTDOTS_POSTGRES_PASSWORD in .env (install.sh writes it)}@postgres:5432/kratosdb?sslmode=disable&max_conns=2&max_idle_conns=1
+      - KRATOS_CLEANUP_KEEP_LAST=${KRATOS_CLEANUP_KEEP_LAST:-168h}
+      - KRATOS_CLEANUP_INTERVAL_SECONDS=${KRATOS_CLEANUP_INTERVAL_SECONDS:-86400}
+      # REQ-005 D186: no credential in a log; an older config file may say debug.
+      - LOG_LEVEL=info
+      - LOG_LEAK_SENSITIVE_VALUES=false
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while :; do
+          if kratos cleanup sql -e --keep-last "$${KRATOS_CLEANUP_KEEP_LAST}"; then
+            echo "kratos-cleanup: expired rows older than $${KRATOS_CLEANUP_KEEP_LAST} removed"
+          else
+            echo "kratos-cleanup: the run failed; it is tried again in $${KRATOS_CLEANUP_INTERVAL_SECONDS} s"
+          fi
+          sleep "$${KRATOS_CLEANUP_INTERVAL_SECONDS}"
+        done
+    depends_on:
+      kratos:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+    logging: *default-logging
+
+  hydra-janitor:
+    image: otdots/datumhydra:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: hydra-janitor
+    environment:
+      - DSN=postgres://datumspace:${OTDOTS_POSTGRES_PASSWORD:?set OTDOTS_POSTGRES_PASSWORD in .env (install.sh writes it)}@postgres:5432/hydradb?sslmode=disable&max_conns=2&max_idle_conns=1
+      - HYDRA_JANITOR_KEEP_IF_YOUNGER=${HYDRA_JANITOR_KEEP_IF_YOUNGER:-168h}
+      - HYDRA_JANITOR_INTERVAL_SECONDS=${HYDRA_JANITOR_INTERVAL_SECONDS:-86400}
+      # REQ-005 D186: no credential in a log; an older config file may say debug.
+      - LOG_LEVEL=info
+      - LOG_LEAK_SENSITIVE_VALUES=false
+    volumes:
+      - ~/otdots/datumcore/hydra:/etc/config/hydra:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while :; do
+          if hydra janitor -e -c /etc/config/hydra/hydra.yml --keep-if-younger "$${HYDRA_JANITOR_KEEP_IF_YOUNGER}" --tokens --requests; then
+            echo "hydra-janitor: expired rows older than $${HYDRA_JANITOR_KEEP_IF_YOUNGER} removed"
+          else
+            echo "hydra-janitor: the run failed; it is tried again in $${HYDRA_JANITOR_INTERVAL_SECONDS} s"
+          fi
+          sleep "$${HYDRA_JANITOR_INTERVAL_SECONDS}"
+        done
+    depends_on:
+      hydra:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+    logging: *default-logging
+
+  # --------------------------------------
+  # VerneMQ (MQTT Broker)
+  # --------------------------------------
+  vernemq:
+    logging: *default-logging
+    image: otdots/datumvernemq:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: vernemq
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11883:1883"
+      - "18883:8883"
+      - "127.0.0.1:18080:8080"
+    environment:
+      # Prod: anonymous MQTT disabled. Clients using this broker must authenticate
+      # as user "otdots" with the password below (8883 is network-exposed).
+      - DOCKER_VERNEMQ_ALLOW_ANONYMOUS=off
+      # SECRET (rotate for real prod). MQTT password for user "otdots". Any
+      # producer/subscriber on the exposed 8883 port needs this. openssl rand -hex 20
+      - DOCKER_VERNEMQ_USER_otdots=85408e25d44767f08cd18803034bf7830a805c8e
+    volumes:
+      - ~/otdots/datumcore/vernemq/certs:/etc/vernemq/certs
+    networks:
+      - app-network
+
+  # --------------------------------------
+  # Packet pipeline - datumspace images
+  # --------------------------------------
+  # Network monitoring is paused (connections/README.md); uncomment to restore.
+  # zeek:
+  #   image: otdots/datumzeek:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+  #   container_name: zeek
+  #   network_mode: host
+  #   volumes:
+  #     - ramdisk:/socket_dir
+
+  # goflow2:
+  #   image: otdots/datumgoflow2:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+  #   container_name: goflow2
+  #   networks:
+  #     - app-network
+  #   ports:
+  #     - "127.0.0.1:2055:2055/udp" # NetFlow v5/v9, IPFIX
+  #     - "127.0.0.1:6343:6343/udp" # sFlow
+  #     - "127.0.0.1:4739:4739/udp" # Alternate IPFIX (IANA standard)
+  #     - "127.0.0.1:9995:9995/udp" # Some exporters use this
+  #     - "127.0.0.1:2056:2056/udp" # (Optional) For secondary collectors
+  #     - "127.0.0.1:2055:2055/tcp" # If running on TCP
+  #     - "127.0.0.1:6343:6343/tcp" # For sFlow on TCP (if used)
+  #   volumes:
+  #     - ramdisk:/socket_dir
+  #   environment:
+  #     - TZ=UTC
+  #   restart: unless-stopped
+
+  # --------------------------------------
+  # datumcore Control Plane (host mode) - datumspace image
+  # --------------------------------------
+  datumcore:
+    logging: *default-logging
+    image: otdots/datumcore:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: datumcore
+    network_mode: host
+    environment:
+      # ==== Basic node info ====
+      - XUID=core-node
+      - EDGE_XUID=core
+      - EDGE_IMAGE_MODE=remote
+      # Apps on their own web address (REQ-002 APP-102): read by core
+      # (datumcommon/appaddress) and forwarded to every edge container it
+      # starts; nginx reads the same three. Set in the .env beside this file.
+      - OTDOTS_CONSOLE_ORIGIN=${OTDOTS_CONSOLE_ORIGIN:-}
+      - OTDOTS_APPS_DOMAIN=${OTDOTS_APPS_DOMAIN:-}
+      - OTDOTS_APPS_HOST=${OTDOTS_APPS_HOST:-}
+      # Optional (REQ-002 APP-D27, option b): internal git hosts apps may push to
+      # from the IDE terminal — each ONLY as an app's own remote host, never opened
+      # generally, never an npm bypass. Host names / IP addresses, comma-separated;
+      # one malformed entry disables the list. Single edition only (refused and
+      # logged on mssp/hosted_app/saas); forwarded to every edge container.
+      # MANAGING_APPS → "internal Git hosts".
+      # - IDE_EGRESS_INTERNAL_GIT_HOSTS=gitlab.corp.example,10.20.30.40
+      # Optional (REQ-002 APP-113, 2026-12-05): a host folder of your company's
+      # certificate authorities (PEM) for your own app Git server. Read by the
+      # edge controller, which binds it read-only into the CoreEdge; only app Git
+      # trusts it. Unset: the public authorities only. Set in the .env beside
+      # this file; GETTING_STARTED → "Using your own Git server".
+      - OTDOTS_EDGE_CA_DIR=${OTDOTS_EDGE_CA_DIR:-}
+      - NAME=CoreCtrl
+      - DESC=Main controller node
+
+      # ==== NATS config ====
+      - NATS_URL=tls://localhost:4222
+      - NATS_CREDS_PATH=/home/nonroot/nats/config/creds/client1u.creds
+      # The credential browsers get from /api/cred-file (REQ-005 D67): the AUTH
+      # sentinel, which grants nothing until the auth callout signs the user's own
+      # JWT. Never point this at client1u.creds. Defaults to sentinel.creds beside
+      # NATS_CREDS_PATH, written there by services/broker/init-nats.sh.
+      - NATS_BROWSER_CREDS_PATH=/home/nonroot/nats/config/creds/sentinel.creds
+      - NATS_TLS_CERT_PATH=/home/nonroot/nats/config/certs/client-cert.pem
+      - NATS_TLS_KEY_PATH=/home/nonroot/nats/config/certs/client-key.pem
+      - NATS_TLS_CA_PATH=/home/nonroot/nats/config/certs/ca.pem
+      - NATS_TLS_SERVER_NAME=datum-broker
+      - NATS_TLS_INSECURE=true
+
+      # ==== GraphQL API ====
+      - GRAPHQL_URL=http://localhost:9090
+
+      # ==== ClickHouse ====
+      - CLICKHOUSE_URL=localhost:9000
+      - CLICKHOUSE_USER=datumspace
+      # Must equal CLICKHOUSE_PASSWORD on the clickhouse service above.
+      - CLICKHOUSE_PASS=${OTDOTS_CLICKHOUSE_PASSWORD:?set OTDOTS_CLICKHOUSE_PASSWORD in .env (install.sh writes it)}
+      - CLICKHOUSE_DB=default
+
+      # ==== Postgres (per-edge OLTP store for wide_transactional TableSpaces) ====
+      # datumcore is host-networked, so it reaches the postgres service via the
+      # published host port (localhost:5432), mirroring CLICKHOUSE_URL above.
+      # Edge containers spawned by datumcore inherit host networking and pick up
+      # POSTGRES_HOST from this env (see edgectrl/container.go envOrDefault) — so
+      # without these, wide_transactional TableSpaces can't reach Postgres.
+      # POSTGRES_USER/PASS is the edge RUNTIME's own login (REQ-005 D75): not a
+      # superuser — the CoreEdge creates it (CREATEDB) through the admin login
+      # below on its first start, with this password. SECRET (rotate for real
+      # prod): openssl rand -hex 24.
+      # POSTGRES_ADMIN_USER/PASS is the login only org provisioning uses; it must
+      # equal POSTGRES_USER/POSTGRES_PASSWORD on the postgres service.
+      - POSTGRES_HOST=localhost
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=otdots
+      - POSTGRES_PASS=${OTDOTS_POSTGRES_APP_PASSWORD:?set OTDOTS_POSTGRES_APP_PASSWORD in .env (install.sh writes it)}
+      - POSTGRES_ADMIN_USER=datumspace
+      - POSTGRES_ADMIN_PASS=${OTDOTS_POSTGRES_PASSWORD:?set OTDOTS_POSTGRES_PASSWORD in .env (install.sh writes it)}
+
+      # ==== Identity & OAuth2 ====
+      - KRATOS_URL=http://localhost:4434
+      - HYDRA_ADMIN_URL=http://localhost:4445
+      - HYDRA_PUBLIC_URL=http://localhost:4444
+
+      # ==== Token signing keys (REQ-005 D92) ====
+      # Core signs platform caller tokens and app-user tokens with two per-install
+      # Ed25519 keys, made by core-init into ~/otdots/datumcore/secrets/
+      # token-keys (owner-only) and read here through the read-only secrets mount.
+      # Edges core starts, and remote edges' setup bundles, get only the PUBLIC
+      # halves. There is no shared secret and no default: without the keys core
+      # mints no caller or app-user token (logged at boot).
+      - TOKEN_KEY_DIR=/home/nonroot/secrets/token-keys
+      # The organisation reservation key (REQ-005 D191, decision B): a deleted
+      # org's code is reserved by a keyed digest of it. Written by core-init
+      # beside the token keys, 0600, never overwritten; unreadable → core
+      # refuses to delete an organisation, in words.
+      - ORG_RESERVATION_KEY_FILE=/home/nonroot/secrets/org-reservation.key
+
+      # The IDE/editor session cookie key is derived from the persisted app-user
+      # signing key, so it survives a restart (REQ-005 D91, D293); set
+      # IDE_SESSION_SECRET only to choose the key yourself,
+      # and then to a value of your own (openssl rand -hex 32), never a shared one.
+
+      # NOTE: no IDE image env. The per-app IDE image tracks the edge — the edge
+      # runtime infers the tag from its own container and picks
+      # otdots/datumide:<tag> (remote) by EDGE_IMAGE_MODE, exactly like the edge
+      # runtime image. See datumedge/internal/appmgr/node/ide_container.go.
+
+      # ==== AuthCalloutNode (file paths inside container) ====
+      - AUTHCALLOUT_ISSUER_PATH=/home/nonroot/nats/config/keys/issuer.nk
+      - AUTHCALLOUT_XKEY_PATH=/home/nonroot/nats/config/keys/calloutXkey.nk
+      - AUTHCALLOUT_SIGNING_KEYS_PATH=/home/nonroot/nats/config/keys/uiPubKey.nk:/home/nonroot/nats/config/keys/ui.nk
+      - AUTHCALLOUT_CREDS_PATH=/home/nonroot/nats/config/creds/auth.creds
+
+      # ==== Secrets dir (used by hydra client, nkeys, etc.) ====
+      - SECRETS_DIR=/home/nonroot/secrets
+      - HYDRA_DYNAMIC_REDIRECTS=1
+
+      # ==== Licensing ====
+      #
+      # UPGRADING AN INSTALL THAT PREDATES THIS BLOCK: the licence state has
+      # MOVED. Without LICENSE_DIR it resolved under $HOME inside the container's
+      # writable layer, so the first `down && up` after adding this mounts an
+      # EMPTY directory, datumcore mints a fresh Install ID, and the existing
+      # licence is refused as belonging to a different installation. The old
+      # directory went with the container that held it, so there is nothing to
+      # copy forward: obtain a re-issue against the new Install ID (Settings →
+      # Licence, or the activation request) BEFORE the maintenance window. The
+      # parked-edge set lives here too and is reset the same way.
+      # MUST match the writable volume mount below, and the mount MUST be a host
+      # bind. Without both, DefaultCoreLicenseDir() falls back to
+      # $HOME/datumspace/datumcore/license — a path this compose file does not
+      # bind — so the Install ID, the licence and the clock high-water mark live
+      # in the container's writable layer and are destroyed by `down && up` or an
+      # image upgrade. The install then mints a FRESH Install ID and the
+      # customer's licence resolves to ErrInstallMismatch: LOCKED, reporting that
+      # the licence "belongs to a different installation", after a routine
+      # upgrade. See datumcommon/license/store.go:52.
+      - LICENSE_DIR=/home/nonroot/license
+
+      # ==== Backups (REQ-005 D194; docs/05_user_documentation/BACKUPS.md) ====
+      # Off until switched on. The key ring and the erasure ledger live in
+      # BACKUP_KEY_DIR, a WRITABLE host bind below (core refuses backups while it
+      # is on the container's writable layer): losing it AND the recovery key
+      # loses every backup. Set a location (s3://bucket/prefix with its keys, or
+      # a folder — warned about when it is on this server) and register the
+      # operator's recovery PUBLIC key (age1…, its private half kept offline)
+      # before switching on.
+      - OTDOTS_BACKUP=${OTDOTS_BACKUP:-0}
+      - BACKUP_KEY_DIR=/home/nonroot/backup-keys
+      - BACKUP_SPOOL_DIR=/home/nonroot/backup-spool
+      - BACKUP_TARGET=${BACKUP_TARGET:-}
+      - BACKUP_S3_ENDPOINT=${BACKUP_S3_ENDPOINT:-}
+      - BACKUP_S3_REGION=${BACKUP_S3_REGION:-}
+      - BACKUP_S3_PATH_STYLE=${BACKUP_S3_PATH_STYLE:-}
+      - BACKUP_S3_ACCESS_KEY_ID=${BACKUP_S3_ACCESS_KEY_ID:-}
+      - BACKUP_S3_SECRET_ACCESS_KEY=${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      - BACKUP_RECOVERY_PUBLIC_KEY=${BACKUP_RECOVERY_PUBLIC_KEY:-}
+      # The sign-ins (Kratos identities) and service-account keys (Hydra
+      # clients) go in the installation backup (REQ-005 D194 (1)): core reads
+      # their databases. Backups are refused without them. Same password as the
+      # kratos and hydra DSNs above (POSTGRES_PASSWORD).
+      - BACKUP_KRATOS_DSN=${BACKUP_KRATOS_DSN:-postgres://datumspace:${OTDOTS_POSTGRES_PASSWORD:?set OTDOTS_POSTGRES_PASSWORD in .env}@postgres:5432/kratosdb?sslmode=disable}
+      - BACKUP_HYDRA_DSN=${BACKUP_HYDRA_DSN:-postgres://datumspace:${OTDOTS_POSTGRES_PASSWORD:?set OTDOTS_POSTGRES_PASSWORD in .env}@postgres:5432/hydradb?sslmode=disable}
+      - BACKUP_WINDOW=${BACKUP_WINDOW:-01:00-05:00}
+      - BACKUP_RETAIN_DAYS=${BACKUP_RETAIN_DAYS:-35}
+      - BACKUP_INSTALL_PATHS=/home/nonroot/nats/config:/home/nonroot/vernemq/certs
+
+      # ==== MCP bridge auth (OAuth2 client_credentials) — PROD ====
+      # The datumcore image is a PROD build (the Dockerfile stamps
+      # cfgloader.BuildEnv=prod), so it NEVER auto-creates the MCP bridge client —
+      # not even if MCP_BRIDGE_CLIENT_SECRET is set. That is why no MCP_BRIDGE_*
+      # env is set here. Mint MCP credentials at runtime via the
+      # Settings → Service Accounts UI.
+    # ==== TPM device binding (OPTIONAL) ====
+    #
+    # A DEVICE_BOUND licence needs /dev/tpmrm0 passed through: add tpm.yml
+    # beside this file (COMPOSE_FILE=core-deploy.yml:tpm.yml in .env). It is a
+    # separate file because Docker refuses to CREATE a container when a named
+    # device is absent: the mapping here would stop a TPM-less host from
+    # starting at all, worse than LOCKED (NFR-2). Without it the host boots and
+    # runs an INSTALL_BOUND licence. /dev/tpmrm0, never /dev/tpm0 (licensing.md).
+    volumes:
+      - ~/otdots/datumcore/logs/corectrl:/home/nonroot/logs
+      - ~/otdots/datumcore/nats/config:/home/nonroot/nats/config:ro
+      - ~/otdots/datumcore/secrets:/home/nonroot/secrets:ro
+      # Licence state: the Install ID, the installed licence and the monotonic
+      # clock high-water mark. Deliberately NOT under secrets/, which is mounted
+      # read-only above — licence upload has to write, and widening the secrets
+      # mount to accommodate it would relax a restriction on unrelated material.
+      - ~/otdots/datumcore/license:/home/nonroot/license
+      # Imported connectors' packages: unmounted, every release reads "Needs
+      # re-import" once this container is recreated (an image upgrade).
+      - ~/otdots/datumcore/connector-catalog:/home/nonroot/datumspace/core/connector-catalog
+      # Backup key ring and erasure ledger (writable, 0700), and the spool
+      # where core assembles a part's ciphertext before it is written once.
+      - ~/otdots/datumcore/backup-keys:/home/nonroot/backup-keys
+      - ~/otdots/datumcore/backup-spool:/home/nonroot/backup-spool
+      # NOTE: the machine-id bind that used to sit here is GONE. Hardware
+      # identity is no longer read from DMI or /etc/machine-id — a DEVICE_BOUND
+      # licence is satisfied by proving possession of a TPM-resident key, which
+      # needs the TPM device rather than a host file. See the `devices:` stanza
+      # above.
+      - ~/otdots/datumcore/vernemq/certs:/home/nonroot/vernemq/certs
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      core-init:
+        condition: service_completed_successfully
+      core-zero:
+        condition: service_started
+      core-alpha:
+        condition: service_started
+      edge-zero:
+        condition: service_started
+      edge-alpha:
+        condition: service_started
+      clickhouse:
+        condition: service_started
+      nats:
+        condition: service_started
+      frontend:
+        condition: service_started
+      nginx:
+        condition: service_started
+      hydra:
+        condition: service_healthy
+      kratos:
+        condition: service_healthy
+
+  # --------------------------------------
+  # Pre-pull the edge runtime image so CoreCtrl can create it
+  # --------------------------------------
+  datumedge-image:
+    logging: *default-logging
+    image: otdots/datumedge:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: datumedge-image-puller
+    entrypoint: ["true"]
+    networks:
+      - app-network
+    restart: "no"
+
+  # --------------------------------------
+  # Pre-pull the per-app IDE image so the edge can spawn datum-ide-<app_xuid>
+  # containers on demand without pulling at spawn time — same pattern as
+  # datumedge-image above. The edge infers otdots/datumide:<tag> from its own
+  # container tag, so keep this tag matching the datumedge/datumcore images
+  # (all ${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}: .env pins them, REQ-001 CORE-D19); the edge
+  # reuses the already-present image
+  # (ImageExists) and only falls back to a runtime pull if it is missing.
+  # (The ide-router / ide-egress images don't need a puller here — those are
+  # long-running services above, so `docker compose up` pulls them directly.)
+  # --------------------------------------
+  datumide-image:
+    logging: *default-logging
+    image: otdots/datumide:${OTDOTS_IMAGE_TAG:-0.85.0-dev-20261222-amd64}
+    container_name: datumide-image-puller
+    entrypoint: ["true"]
+    networks:
+      - app-network
+    restart: "no"
