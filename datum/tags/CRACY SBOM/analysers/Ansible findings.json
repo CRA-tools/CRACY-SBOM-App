@@ -1,0 +1,599 @@
+{
+  "container": {
+    "xuid": "t52f06ded5e155421be334afda23aebfa",
+    "name": "Ansible findings",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "",
+    "tablespace_type": "events",
+    "parent_xuid": "t2e9d574066805175a1d922aca5f92e86",
+    "path": "/apps/CRACY SBOM/analysers/Ansible findings",
+    "historization": true,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      },
+      {
+        "key": "tablespace_type",
+        "value": "wide",
+        "pos": 1
+      }
+    ],
+    "is_created": false,
+    "created_at": "2026-11-18T08:27:49Z",
+    "modified_at": "2026-11-18T08:27:49Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "tc33918e879db50a894af73286f02a911",
+      "name": "detail",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "detail",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/detail",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "a3929954616f4611",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "detail",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t40dd80570cc2574d929cdfc73737bec4",
+      "name": "id",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "id",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/id",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "ad1ffb3dabcaacde",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "id",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t4cd6272a53595221926b47b96e9523bd",
+      "name": "kind",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "kind",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/kind",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "1ff589c7ea676d9e",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "kind",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t939e8a0710ec5770ba1bfb8dd3cf8a25",
+      "name": "link",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "link",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/link",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:52Z",
+      "modified_at": "2026-11-18T08:27:52Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "3c09d1551875edd4",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "link",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "tea40636c43fb53508b508c81ca9d69b8",
+      "name": "location",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "location",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/location",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "9b73d32dd4e3b843",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "location",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "tb599e71b64ee530390c7335397688430",
+      "name": "scan_xuid",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "scan_xuid",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/scan_xuid",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "9dfbf999f5379e7f",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "scan_xuid",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "tec5e5a4f44ea5bbb9aeaf5107b4b3379",
+      "name": "scanner",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "scanner",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/scanner",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:52Z",
+      "modified_at": "2026-11-18T08:27:52Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "2ce507a52e41100d",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "scanner",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t4ce6bd70d41b54298493032e9d7c8814",
+      "name": "severity",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "severity",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/severity",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "171cf71ffdc1c63f",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "severity",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "td3fd107864425ec0b380cba31e2d240b",
+      "name": "source_url",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "source_url",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/source_url",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "aa315e25893931e8",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "source_url",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t89b1a25b28b05ef3bec68a1f3a38411b",
+      "name": "subject",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "subject",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/subject",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "db1ed75c0942582c",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "subject",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t382d8e0a4bc15fc68a88094fe5bf00c2",
+      "name": "title",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "title",
+      "tablespace_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "parent_xuid": "t52f06ded5e155421be334afda23aebfa",
+      "path": "/apps/CRACY SBOM/analysers/Ansible findings/title",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "8ffa3b3c110534b4",
+          "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "title",
+          "custom_address": "{\"output\":\"ansible-findings\",\"target\":\"*\"}"
+        }
+      ]
+    }
+  ]
+}

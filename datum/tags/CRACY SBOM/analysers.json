@@ -1,0 +1,25 @@
+{
+  "container": {
+    "xuid": "t2e9d574066805175a1d922aca5f92e86",
+    "name": "analysers",
+    "tag_type": "folder_tag",
+    "data_type": "",
+    "parent_xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+    "path": "/apps/CRACY SBOM/analysers",
+    "historization": false,
+    "is_created": false,
+    "created_at": "2026-11-18T08:27:43Z",
+    "modified_at": "2026-11-18T08:27:43Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": []
+}

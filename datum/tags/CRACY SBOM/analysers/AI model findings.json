@@ -1,0 +1,599 @@
+{
+  "container": {
+    "xuid": "ta6d5697baecd55c39e31730b86934fab",
+    "name": "AI model findings",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "",
+    "tablespace_type": "events",
+    "parent_xuid": "t2e9d574066805175a1d922aca5f92e86",
+    "path": "/apps/CRACY SBOM/analysers/AI model findings",
+    "historization": true,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      },
+      {
+        "key": "tablespace_type",
+        "value": "wide",
+        "pos": 1
+      }
+    ],
+    "is_created": false,
+    "created_at": "2026-11-18T08:27:49Z",
+    "modified_at": "2026-11-18T08:27:49Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "t8e059e94057551ffbc619adcb2c5337e",
+      "name": "detail",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "detail",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/detail",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "d4eee42701dd50da",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "detail",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t162dba5d09ad588eab58fde1dff8b216",
+      "name": "id",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "id",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/id",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "29751c2396d50eb7",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "id",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "td970fbce6d2c58edb66bf937972d0c12",
+      "name": "kind",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "kind",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/kind",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "70e6257f62adc257",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "kind",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t29ffd08777a15cdeb268ed93fb761a14",
+      "name": "link",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "link",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/link",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "6002cbf456d31c68",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "link",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t61c2725b40e55f00a102bf6eb601b6e6",
+      "name": "location",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "location",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/location",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "4c9313026add1e4f",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "location",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "ta33d5a07f8aa57ab897583d84a96c267",
+      "name": "scan_xuid",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "scan_xuid",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/scan_xuid",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "1d94591d0a6666f0",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "scan_xuid",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t16fa288ffc8b5bc49d80b5bc514cd1f7",
+      "name": "scanner",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "scanner",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/scanner",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "6712f4c82bf240b1",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "scanner",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t8eef6690938550118b25b330dc77980e",
+      "name": "severity",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "severity",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/severity",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "fe8deeb1e96f5b5f",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "severity",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t9d403dc2325b5b06b2b478b7180218e4",
+      "name": "source_url",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "source_url",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/source_url",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "b643b68e30b614a2",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "source_url",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "td31ef3d3982958f08ba57363297c4742",
+      "name": "subject",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "subject",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/subject",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "048c39626dabffc9",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "subject",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t05e95e64c8fd5b95a94762e955763c9d",
+      "name": "title",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "title",
+      "tablespace_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "parent_xuid": "ta6d5697baecd55c39e31730b86934fab",
+      "path": "/apps/CRACY SBOM/analysers/AI model findings/title",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:51Z",
+      "modified_at": "2026-11-18T08:27:51Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "40f7383f2fb0d004",
+          "addr_xuid": "9e2a60ce6a70a13ff2abaf3feb957e6efb81481d",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "title",
+          "custom_address": "{\"output\":\"ai-findings\",\"target\":\"*\"}"
+        }
+      ]
+    }
+  ]
+}

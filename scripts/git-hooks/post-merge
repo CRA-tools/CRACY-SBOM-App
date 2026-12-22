@@ -1,0 +1,18 @@
+#!/bin/sh
+# post-merge — after every `git pull` (merge/ff), detect data-model changes.
+# Canonical copy: scripts/git-hooks/post-merge — installed into .git/hooks/ by
+# `npm run setup:git-hooks` (npm install's postinstall), and in the edge
+# checkout by the platform itself, with its detector beside it (REQ-002
+# APP-118). Never blocks git: the detector is offline (pure git) and always
+# exits 0.
+#
+# ORIG_HEAD is where this branch pointed before the merge — exactly the "old"
+# side of the pull. No datum/ change → completely silent. The detector beside
+# this hook comes first, so a pull in the edge checkout runs no code it
+# brought in; a clone without one runs the checkout's own copy.
+if git diff --name-only ORIG_HEAD HEAD -- datum/ 2>/dev/null | grep -q .; then
+  check="$(git rev-parse --git-path hooks)/datum-pull-check.mjs"
+  [ -f "$check" ] || check="$(git rev-parse --show-toplevel)/scripts/datum-pull-check.mjs"
+  node "$check" --old ORIG_HEAD --new HEAD || true
+fi
+exit 0

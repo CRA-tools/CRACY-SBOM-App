@@ -1,0 +1,673 @@
+{
+  "container": {
+    "xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+    "name": "CISA first",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "String",
+    "tablespace_type": "events",
+    "parent_xuid": "ta825b42505f444e6b4c7c87c083c68af",
+    "path": "/apps/CRACY SBOM/feeds/CISA first",
+    "historization": true,
+    "pos": 25,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      }
+    ],
+    "is_created": false,
+    "created_at": "2026-07-14T09:41:50Z",
+    "modified_at": "2026-09-28T08:11:31Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "t3cecd8869ee14b87abdd44f69a788ebe",
+      "name": "cveID",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/cveID",
+      "historization": true,
+      "pos": 1,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:46Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "44b4eb061ff01681",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.cveID",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-44b4eb061ff01681",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "t3836f5a471504e72bb479ea6ddb7f964",
+      "name": "cwes",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/cwes",
+      "historization": true,
+      "pos": 2,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:52Z",
+      "modified_at": "2026-09-28T08:11:46Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "94987c7585fe99b1",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.cwes",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-94987c7585fe99b1",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "t6359289c88854a7b9cbc5513e0035e07",
+      "name": "dateAdded",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/dateAdded",
+      "historization": true,
+      "pos": 3,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:46Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "2ed529c180f0b663",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.dateAdded",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-2ed529c180f0b663",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "t95236a4deb7e48c594e191966c27b1a0",
+      "name": "dueDate",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/dueDate",
+      "historization": true,
+      "pos": 4,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:46Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "ffb7a1df5afd658a",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.dueDate",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-ffb7a1df5afd658a",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "tc96ce835d64c4c49803bdbd786e36a3a",
+      "name": "knownRansomwareCampaignUse",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/knownRansomwareCampaignUse",
+      "historization": true,
+      "pos": 5,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:46Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "c264c8d8475e53f0",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.knownRansomwareCampaignUse",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-c264c8d8475e53f0",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "tfdbd12b76f95458aaa42a37a4763fdb0",
+      "name": "notes",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/notes",
+      "historization": true,
+      "pos": 6,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:46Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "997dcfe0af02b5d0",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.notes",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-997dcfe0af02b5d0",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "tbf52f48fde584ec5a44f3106cca07563",
+      "name": "product",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/product",
+      "historization": true,
+      "pos": 7,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:46Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "745ac94af19e07c5",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.product",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-745ac94af19e07c5",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "t4275b00e56014aad861dc3e1930feb53",
+      "name": "requiredAction",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/requiredAction",
+      "historization": true,
+      "pos": 8,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:46Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "1147cf4df775fbdd",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.requiredAction",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-1147cf4df775fbdd",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "tcc1da4088af9433a8692d5efe079688b",
+      "name": "shortDescription",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/shortDescription",
+      "historization": true,
+      "pos": 9,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "1e035f3d69715ef0",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.shortDescription",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-1e035f3d69715ef0",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "t950a2d90cd7842f18f1865db385e232a",
+      "name": "vendorProject",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/vendorProject",
+      "historization": true,
+      "pos": 10,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "ac67681b141519db",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.vendorProject",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-ac67681b141519db",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "ta01fb3e2688941da83a5cc6955d92b04",
+      "name": "vulnerabilityName",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "parent_xuid": "t4a05d3e32af64685b5c8fb2415dd6bfe",
+      "path": "/apps/CRACY SBOM/feeds/CISA first/vulnerabilityName",
+      "historization": true,
+      "pos": 11,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "f7bebe34d3bed968",
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "source_type": "restapi",
+          "connection_node_xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+          "connection_node": {
+            "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+            "name": "KEV Cisa",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.vulnerabilityName",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-f7bebe34d3bed968",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv"
+          }
+        }
+      ]
+    }
+  ],
+  "reference_data": true
+}

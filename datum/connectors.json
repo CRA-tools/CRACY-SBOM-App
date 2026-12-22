@@ -1,0 +1,10 @@
+{
+  "connectors": [
+    {
+      "id": "otdots.sbom",
+      "version": "1.2.13",
+      "packages": {},
+      "repository": "https://github.com/CRA-tools/CRACY-SBOM-Connector"
+    }
+  ]
+}

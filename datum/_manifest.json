@@ -1,0 +1,30 @@
+{
+  "format_version": 3,
+  "files": [
+    "CRACY SBOM.json",
+    "CRACY SBOM/analysers.json",
+    "CRACY SBOM/analysers/AI model findings.json",
+    "CRACY SBOM/analysers/AI models.json",
+    "CRACY SBOM/analysers/Analyser status.json",
+    "CRACY SBOM/analysers/Ansible dependencies.json",
+    "CRACY SBOM/analysers/Ansible findings.json",
+    "CRACY SBOM/analysers/Python usage.json",
+    "CRACY SBOM/components.json",
+    "CRACY SBOM/feeds.json",
+    "CRACY SBOM/feeds/CISA first.json",
+    "CRACY SBOM/feeds/ENISA KEV.json",
+    "CRACY SBOM/feeds/epss snapshot.json",
+    "CRACY SBOM/manual packages.json",
+    "CRACY SBOM/manual_package nodes.json",
+    "CRACY SBOM/manual_packages_vuln.json",
+    "CRACY SBOM/products.json",
+    "CRACY SBOM/remediation status.json",
+    "CRACY SBOM/sbom.json",
+    "CRACY SBOM/sbom exports.json",
+    "CRACY SBOM/sbom/Repo_Rel_scanned.json",
+    "CRACY SBOM/sbom/Repo_grype_scanned.json",
+    "CRACY SBOM/sbom/Repo_meta_scanned.json",
+    "CRACY SBOM/sbom/Repo_packages_scanned.json",
+    "CRACY SBOM/source_assignment.json"
+  ]
+}

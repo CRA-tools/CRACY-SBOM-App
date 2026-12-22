@@ -1,0 +1,37 @@
+/* The product font ships with the app (fonts/, SIL OFL 1.1, fonts/LICENSE-OFL): no
+ * network fetch, so offline installs look the same (CORE-38). The bundle's
+ * datumspace.css strips every @font-face, so the app declares its own here. */
+@font-face {
+  font-family: "Red Hat Display";
+  src: url("./fonts/RedHatDisplay-VF.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Red Hat Display";
+  src: url("./fonts/RedHatDisplay-Italic-VF.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* MUST be imported AFTER datumspace.css: its forced `*{font-family:"Red Hat
+ * Display", …, sans-serif !important}` (globals.css, CORE-38) would otherwise
+ * set code in the product font too; later in the cascade, this rule wins. */
+code,
+kbd,
+pre,
+samp,
+.font-mono {
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    "Liberation Mono",
+    "Courier New",
+    monospace !important;
+}

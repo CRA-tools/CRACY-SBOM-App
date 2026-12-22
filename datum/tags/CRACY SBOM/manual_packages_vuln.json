@@ -1,0 +1,247 @@
+{
+  "container": {
+    "xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+    "name": "manual_packages_vuln",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "",
+    "tablespace_xuid": "tagspace",
+    "tablespace_type": "graph",
+    "parent_xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+    "path": "/apps/CRACY SBOM/manual_packages_vuln",
+    "historization": false,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      }
+    ],
+    "is_created": true,
+    "created_at": "2026-07-15T14:33:25Z",
+    "modified_at": "2026-09-28T08:11:31Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "tc82efa3fac7943c8a6e09596ef3bc6f5",
+      "name": "cve_id",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "is_primary_key": true,
+      "is_required": true,
+      "tablespace_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "parent_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "path": "/apps/CRACY SBOM/manual_packages_vuln/cve_id",
+      "historization": true,
+      "pos": 1,
+      "is_created": true,
+      "created_at": "2026-07-15T14:33:44Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "is_display": true,
+      "inbound_refs": [
+        {
+          "xuid": "tc82efa3fac7943c8a6e09596ef3bc6f5",
+          "addr_xuid": "tc82efa3fac7943c8a6e09596ef3bc6f5"
+        }
+      ]
+    },
+    {
+      "xuid": "tf0545e53e6354add893afb7fd77c3e62",
+      "name": "cve_urls",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "tablespace_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "parent_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "path": "/apps/CRACY SBOM/manual_packages_vuln/cve_urls",
+      "historization": true,
+      "pos": 6,
+      "is_created": true,
+      "created_at": "2026-07-15T14:33:58Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "tf0545e53e6354add893afb7fd77c3e62",
+          "addr_xuid": "tf0545e53e6354add893afb7fd77c3e62"
+        }
+      ]
+    },
+    {
+      "xuid": "td577984ea1d9413e9833a2b3b1759bd7",
+      "name": "cvss_score",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "tablespace_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "parent_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "path": "/apps/CRACY SBOM/manual_packages_vuln/cvss_score",
+      "historization": true,
+      "pos": 3,
+      "is_created": true,
+      "created_at": "2026-07-15T14:33:55Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "td577984ea1d9413e9833a2b3b1759bd7",
+          "addr_xuid": "td577984ea1d9413e9833a2b3b1759bd7"
+        }
+      ]
+    },
+    {
+      "xuid": "t27e2f497a1114af9896ca0c9d39ac245",
+      "name": "description",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "tablespace_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "parent_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "path": "/apps/CRACY SBOM/manual_packages_vuln/description",
+      "historization": true,
+      "pos": 5,
+      "is_created": true,
+      "created_at": "2026-07-15T14:33:57Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t27e2f497a1114af9896ca0c9d39ac245",
+          "addr_xuid": "t27e2f497a1114af9896ca0c9d39ac245"
+        }
+      ]
+    },
+    {
+      "xuid": "t57d1f1d1f77848acaffdeb1a0fe89a55",
+      "name": "fixed_version",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "tablespace_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "parent_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "path": "/apps/CRACY SBOM/manual_packages_vuln/fixed_version",
+      "historization": true,
+      "pos": 4,
+      "is_created": true,
+      "created_at": "2026-07-15T14:33:56Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t57d1f1d1f77848acaffdeb1a0fe89a55",
+          "addr_xuid": "t57d1f1d1f77848acaffdeb1a0fe89a55"
+        }
+      ]
+    },
+    {
+      "xuid": "t42c617bfad1a40c78fa18965d05a8391",
+      "name": "severity",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "tablespace_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "parent_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "path": "/apps/CRACY SBOM/manual_packages_vuln/severity",
+      "historization": true,
+      "pos": 2,
+      "is_created": true,
+      "created_at": "2026-07-15T14:33:53Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t42c617bfad1a40c78fa18965d05a8391",
+          "addr_xuid": "t42c617bfad1a40c78fa18965d05a8391"
+        }
+      ]
+    },
+    {
+      "xuid": "tbf95aa4c39f441b89815530705b4a63e",
+      "name": "source_url",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "tablespace_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "parent_xuid": "tc63e94fe91e54ec0a1d47e67e0a32705",
+      "path": "/apps/CRACY SBOM/manual_packages_vuln/source_url",
+      "historization": true,
+      "pos": 7,
+      "is_created": true,
+      "created_at": "2026-07-18T20:46:20Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "tbf95aa4c39f441b89815530705b4a63e",
+          "addr_xuid": "tbf95aa4c39f441b89815530705b4a63e"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "container": {
+    "xuid": "taa4f359fc01540d4b177eb32393b4f94",
+    "name": "remediation status",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "",
+    "tablespace_xuid": "tagspace",
+    "tablespace_type": "records",
+    "parent_xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+    "path": "/apps/CRACY SBOM/remediation status",
+    "historization": false,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      }
+    ],
+    "is_created": true,
+    "created_at": "2026-07-21T12:50:52Z",
+    "modified_at": "2026-09-28T08:11:31Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "td08792b7a2804d8b92776559e2d8f1c8",
+      "name": "finding_key",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "is_primary_key": true,
+      "is_required": true,
+      "alias": "finding_key",
+      "tablespace_xuid": "taa4f359fc01540d4b177eb32393b4f94",
+      "parent_xuid": "taa4f359fc01540d4b177eb32393b4f94",
+      "path": "/apps/CRACY SBOM/remediation status/finding_key",
+      "historization": true,
+      "is_created": true,
+      "created_at": "2026-07-21T12:51:00Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "td08792b7a2804d8b92776559e2d8f1c8",
+          "addr_xuid": "td08792b7a2804d8b92776559e2d8f1c8"
+        }
+      ]
+    },
+    {
+      "xuid": "t8a5504bfbcb146178478f5b945d882ef",
+      "name": "note",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "alias": "note",
+      "tablespace_xuid": "taa4f359fc01540d4b177eb32393b4f94",
+      "parent_xuid": "taa4f359fc01540d4b177eb32393b4f94",
+      "path": "/apps/CRACY SBOM/remediation status/note",
+      "historization": true,
+      "is_created": true,
+      "created_at": "2026-07-21T12:51:04Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t8a5504bfbcb146178478f5b945d882ef",
+          "addr_xuid": "t8a5504bfbcb146178478f5b945d882ef"
+        }
+      ]
+    },
+    {
+      "xuid": "td53668c502cf4f52a3cb478655480f25",
+      "name": "status",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "alias": "status",
+      "tablespace_xuid": "taa4f359fc01540d4b177eb32393b4f94",
+      "parent_xuid": "taa4f359fc01540d4b177eb32393b4f94",
+      "path": "/apps/CRACY SBOM/remediation status/status",
+      "historization": true,
+      "is_created": true,
+      "created_at": "2026-07-21T12:51:03Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "is_display": true,
+      "inbound_refs": [
+        {
+          "xuid": "td53668c502cf4f52a3cb478655480f25",
+          "addr_xuid": "td53668c502cf4f52a3cb478655480f25"
+        }
+      ]
+    },
+    {
+      "xuid": "td7bd860e0e1c4007bf54806e2fbe7b81",
+      "name": "updated_at",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "alias": "updated_at",
+      "tablespace_xuid": "taa4f359fc01540d4b177eb32393b4f94",
+      "parent_xuid": "taa4f359fc01540d4b177eb32393b4f94",
+      "path": "/apps/CRACY SBOM/remediation status/updated_at",
+      "historization": true,
+      "is_created": true,
+      "created_at": "2026-07-21T12:51:05Z",
+      "modified_at": "2026-09-28T08:11:46Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "td7bd860e0e1c4007bf54806e2fbe7b81",
+          "addr_xuid": "td7bd860e0e1c4007bf54806e2fbe7b81"
+        }
+      ]
+    }
+  ]
+}

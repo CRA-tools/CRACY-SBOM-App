@@ -1,0 +1,395 @@
+{
+  "container": {
+    "xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+    "name": "Python usage",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "",
+    "tablespace_type": "events",
+    "parent_xuid": "t2e9d574066805175a1d922aca5f92e86",
+    "path": "/apps/CRACY SBOM/analysers/Python usage",
+    "historization": true,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      },
+      {
+        "key": "tablespace_type",
+        "value": "wide",
+        "pos": 1
+      }
+    ],
+    "is_created": false,
+    "created_at": "2026-11-18T08:27:49Z",
+    "modified_at": "2026-11-18T08:27:49Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "te26b2308e2d45d268cd21ae2a0be5cc6",
+      "name": "name",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "name",
+      "tablespace_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "parent_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "path": "/apps/CRACY SBOM/analysers/Python usage/name",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:52Z",
+      "modified_at": "2026-11-18T08:27:52Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "cf4071585a11e1fe",
+          "addr_xuid": "3a553db4cf7c505e25fa2aa8fff766e8b7caf3ea",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "name",
+          "custom_address": "{\"output\":\"python-usage\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t1c2626068b1c5edea8c215ce6009f43d",
+      "name": "package_id",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "package_id",
+      "tablespace_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "parent_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "path": "/apps/CRACY SBOM/analysers/Python usage/package_id",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:52Z",
+      "modified_at": "2026-11-18T08:27:52Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "91507a8074cc07ae",
+          "addr_xuid": "3a553db4cf7c505e25fa2aa8fff766e8b7caf3ea",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "package_id",
+          "custom_address": "{\"output\":\"python-usage\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t919bf489a15b5732bc9d323c9db6cc6c",
+      "name": "scan_xuid",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "scan_xuid",
+      "tablespace_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "parent_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "path": "/apps/CRACY SBOM/analysers/Python usage/scan_xuid",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:52Z",
+      "modified_at": "2026-11-18T08:27:52Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "121454f6197a880f",
+          "addr_xuid": "3a553db4cf7c505e25fa2aa8fff766e8b7caf3ea",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "scan_xuid",
+          "custom_address": "{\"output\":\"python-usage\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "te1207750d663515ab53c38919a4c4944",
+      "name": "source_url",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "source_url",
+      "tablespace_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "parent_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "path": "/apps/CRACY SBOM/analysers/Python usage/source_url",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:52Z",
+      "modified_at": "2026-11-18T08:27:52Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "84ec98f43f82868b",
+          "addr_xuid": "3a553db4cf7c505e25fa2aa8fff766e8b7caf3ea",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "source_url",
+          "custom_address": "{\"output\":\"python-usage\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t78a2338e28fa5ad7ba430ab821f43d52",
+      "name": "usage",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "usage",
+      "tablespace_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "parent_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "path": "/apps/CRACY SBOM/analysers/Python usage/usage",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:52Z",
+      "modified_at": "2026-11-18T08:27:52Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "47fcf52d4df29d0d",
+          "addr_xuid": "3a553db4cf7c505e25fa2aa8fff766e8b7caf3ea",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "usage",
+          "custom_address": "{\"output\":\"python-usage\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "tf8a90e11673153ae96f555fb39092ad3",
+      "name": "version",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "version",
+      "tablespace_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "parent_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "path": "/apps/CRACY SBOM/analysers/Python usage/version",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:52Z",
+      "modified_at": "2026-11-18T08:27:52Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "fdd56ff49a2f80fe",
+          "addr_xuid": "3a553db4cf7c505e25fa2aa8fff766e8b7caf3ea",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "version",
+          "custom_address": "{\"output\":\"python-usage\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t9249f1ff67ac5922bce43c6f260fd4ec",
+      "name": "words",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "words",
+      "tablespace_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "parent_xuid": "tbd0cf358545a55d38ad4a96bc41a8056",
+      "path": "/apps/CRACY SBOM/analysers/Python usage/words",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-11-18T08:27:52Z",
+      "modified_at": "2026-11-18T08:27:52Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "f9a3b1f69e606256",
+          "addr_xuid": "3a553db4cf7c505e25fa2aa8fff766e8b7caf3ea",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "words",
+          "custom_address": "{\"output\":\"python-usage\",\"target\":\"*\"}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+node_modules
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+__pycache__/
+# Core dumps of a crashed process, in the repository root only (REQ-002 APP-132).
+/core.[0-9]*
+
+# Playwright
+e2e/.results/
+test-results/
+playwright-report/
+
+# Machine-local files the OtDots edge writes into a checkout.
+*.secret
+.mcp.json
+# The edge's temporary file while it puts .mcp.json back after a version move.
+.otdots-local-*

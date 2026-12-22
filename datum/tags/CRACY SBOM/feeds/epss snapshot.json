@@ -1,0 +1,209 @@
+{
+  "container": {
+    "xuid": "t86a65839c58c4a5192dfb52eba20c0e3",
+    "name": "epss snapshot",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "String",
+    "tablespace_type": "events",
+    "parent_xuid": "ta825b42505f444e6b4c7c87c083c68af",
+    "path": "/apps/CRACY SBOM/feeds/epss snapshot",
+    "historization": true,
+    "pos": 24,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      }
+    ],
+    "is_created": false,
+    "created_at": "2026-07-14T09:41:50Z",
+    "modified_at": "2026-09-28T08:11:31Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "t4ba4da24366545e6b2a8add653b12962",
+      "name": "cve",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t86a65839c58c4a5192dfb52eba20c0e3",
+      "parent_xuid": "t86a65839c58c4a5192dfb52eba20c0e3",
+      "path": "/apps/CRACY SBOM/feeds/epss snapshot/cve",
+      "historization": true,
+      "pos": 1,
+      "is_created": true,
+      "created_at": "2026-07-24T13:21:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t5e4237275bab4e5c8dad44dfac525294",
+          "addr_xuid": "t1c891dc3375949baaf2b7707b54ccb20-tbc4f5932f93b49328e7eb2e914e49ca5",
+          "lookup_key": "t1c891dc3375949baaf2b7707b54ccb20:/epss_scores-current.csv.gz",
+          "source_type": "restapi",
+          "connection_node_xuid": "t1c891dc3375949baaf2b7707b54ccb20",
+          "connection_node": {
+            "xuid": "t1c891dc3375949baaf2b7707b54ccb20",
+            "name": "EPSS",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.cve",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "tcffcaacb90374614bba9498b40644e6d",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": ""
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "t65292f2d51ef454fbf67267518efc931",
+      "name": "epss",
+      "tag_type": "connection_tag",
+      "data_type": "Float64",
+      "tablespace_xuid": "t86a65839c58c4a5192dfb52eba20c0e3",
+      "parent_xuid": "t86a65839c58c4a5192dfb52eba20c0e3",
+      "path": "/apps/CRACY SBOM/feeds/epss snapshot/epss",
+      "historization": true,
+      "pos": 2,
+      "is_created": true,
+      "created_at": "2026-07-24T13:21:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "tbbd7c0beb17f4e3e91225690b988391b",
+          "addr_xuid": "t1c891dc3375949baaf2b7707b54ccb20-tbc4f5932f93b49328e7eb2e914e49ca5",
+          "lookup_key": "t1c891dc3375949baaf2b7707b54ccb20:/epss_scores-current.csv.gz",
+          "source_type": "restapi",
+          "connection_node_xuid": "t1c891dc3375949baaf2b7707b54ccb20",
+          "connection_node": {
+            "xuid": "t1c891dc3375949baaf2b7707b54ccb20",
+            "name": "EPSS",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.epss",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "t0cb7c5ac91ad4f0097821d932270d544",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": ""
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "t54a2e11693f94071853a5dae206caa91",
+      "name": "percentile",
+      "tag_type": "connection_tag",
+      "data_type": "Float64",
+      "tablespace_xuid": "t86a65839c58c4a5192dfb52eba20c0e3",
+      "parent_xuid": "t86a65839c58c4a5192dfb52eba20c0e3",
+      "path": "/apps/CRACY SBOM/feeds/epss snapshot/percentile",
+      "historization": true,
+      "pos": 3,
+      "is_created": true,
+      "created_at": "2026-07-24T13:21:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t5d6c68e8b009468f80162ffbbdfdd6de",
+          "addr_xuid": "t1c891dc3375949baaf2b7707b54ccb20-tbc4f5932f93b49328e7eb2e914e49ca5",
+          "lookup_key": "t1c891dc3375949baaf2b7707b54ccb20:/epss_scores-current.csv.gz",
+          "source_type": "restapi",
+          "connection_node_xuid": "t1c891dc3375949baaf2b7707b54ccb20",
+          "connection_node": {
+            "xuid": "t1c891dc3375949baaf2b7707b54ccb20",
+            "name": "EPSS",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.percentile",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "ted833bf13b0844f7be4051da2358fbff",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": ""
+          }
+        }
+      ]
+    }
+  ],
+  "reference_data": true
+}

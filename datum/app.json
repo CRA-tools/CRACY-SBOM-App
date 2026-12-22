@@ -1,0 +1,68 @@
+{
+  "xuid": "app-1779375449192679936",
+  "edge_xuid": "coreedge-xuid",
+  "name": "CRACY SBOM",
+  "app_folder_xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+  "app_folder_path": "/apps/CRACY SBOM",
+  "pages": [
+    {
+      "xuid": "app-1779375449192679936-welcome",
+      "name": "Welcome",
+      "route": "welcome",
+      "path": "/welcome/",
+      "page_type": "source",
+      "boundsVersion": 0,
+      "boundsUpdatedAt": "",
+      "createdAt": "",
+      "updatedAt": ""
+    },
+    {
+      "xuid": "t4389e79b90044e9b856553ad63641afe",
+      "name": "App Menu Layout",
+      "route": "app-menu-layout",
+      "path": "/app-menu-layout/",
+      "page_type": "layout",
+      "menu_position": "left",
+      "boundsVersion": 0,
+      "boundsUpdatedAt": "",
+      "createdAt": "",
+      "updatedAt": ""
+    },
+    {
+      "xuid": "app-1779375449192679936-repos",
+      "name": "Repos",
+      "route": "repos",
+      "path": "/repos/",
+      "isHome": true,
+      "page_type": "source",
+      "boundsVersion": 0,
+      "boundsUpdatedAt": "",
+      "createdAt": "",
+      "updatedAt": ""
+    },
+    {
+      "xuid": "tc3e3555893094c12bdb9375386225f9c",
+      "name": "Connections",
+      "route": "connections",
+      "path": "/connections/",
+      "page_type": "source",
+      "boundsVersion": 0,
+      "boundsUpdatedAt": "",
+      "createdAt": "",
+      "updatedAt": ""
+    },
+    {
+      "xuid": "t29e8f63c18e04e429c264735d52f7522",
+      "name": "Data Model",
+      "route": "data-model",
+      "path": "/data-model/",
+      "page_type": "source",
+      "boundsVersion": 0,
+      "boundsUpdatedAt": "",
+      "createdAt": "",
+      "updatedAt": ""
+    }
+  ],
+  "createdAt": "",
+  "updatedAt": ""
+}

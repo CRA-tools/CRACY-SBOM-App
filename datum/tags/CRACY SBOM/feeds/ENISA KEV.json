@@ -1,0 +1,388 @@
+{
+  "container": {
+    "xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+    "name": "ENISA KEV",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "String",
+    "tablespace_type": "events",
+    "parent_xuid": "ta825b42505f444e6b4c7c87c083c68af",
+    "path": "/apps/CRACY SBOM/feeds/ENISA KEV",
+    "historization": true,
+    "pos": 26,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      },
+      {
+        "key": "tablespace_type",
+        "value": "wide_telemetry",
+        "pos": 1
+      }
+    ],
+    "is_created": false,
+    "created_at": "2026-07-14T09:41:50Z",
+    "modified_at": "2026-09-28T08:11:31Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "t14cc810713bd490a92472f9e1924d0b8",
+      "name": "cve_id",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "parent_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "path": "/apps/CRACY SBOM/feeds/ENISA KEV/cve_id",
+      "historization": true,
+      "pos": 1,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "9e78dc8b7a71f668",
+          "addr_xuid": "t450ab0d61c3d41de9ab00225a2b49159__api_kev_dump_get",
+          "source_type": "restapi",
+          "connection_node_xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+          "connection_node": {
+            "xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+            "name": "ENISA KEV",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.cve_id",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-9e78dc8b7a71f668",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/api/kev/dump"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "t60c1863037b04c23961f9e18cc7721fb",
+      "name": "date_added",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "parent_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "path": "/apps/CRACY SBOM/feeds/ENISA KEV/date_added",
+      "historization": true,
+      "pos": 2,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "f7820b47c58ae3fd",
+          "addr_xuid": "t450ab0d61c3d41de9ab00225a2b49159__api_kev_dump_get",
+          "source_type": "restapi",
+          "connection_node_xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+          "connection_node": {
+            "xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+            "name": "ENISA KEV",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.date_added",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-f7820b47c58ae3fd",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/api/kev/dump"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "tc8607c901c4b4e6c8da54d4f5bbae727",
+      "name": "euvd_id",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "parent_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "path": "/apps/CRACY SBOM/feeds/ENISA KEV/euvd_id",
+      "historization": true,
+      "pos": 3,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "5659cfa813bc1c66",
+          "addr_xuid": "t450ab0d61c3d41de9ab00225a2b49159__api_kev_dump_get",
+          "source_type": "restapi",
+          "connection_node_xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+          "connection_node": {
+            "xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+            "name": "ENISA KEV",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.euvd_id",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-5659cfa813bc1c66",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/api/kev/dump"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "t371d2bda873f4335a70a37642c8463ed",
+      "name": "in_cisa",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "parent_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "path": "/apps/CRACY SBOM/feeds/ENISA KEV/in_cisa",
+      "historization": true,
+      "pos": 4,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "7b27e877242285f6",
+          "addr_xuid": "t450ab0d61c3d41de9ab00225a2b49159__api_kev_dump_get",
+          "source_type": "restapi",
+          "connection_node_xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+          "connection_node": {
+            "xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+            "name": "ENISA KEV",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.in_cisa",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-7b27e877242285f6",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/api/kev/dump"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "te20fdda0ad4245969f3477752c4d2c53",
+      "name": "in_enisa",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "parent_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "path": "/apps/CRACY SBOM/feeds/ENISA KEV/in_enisa",
+      "historization": true,
+      "pos": 5,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "02c16f18a684236d",
+          "addr_xuid": "t450ab0d61c3d41de9ab00225a2b49159__api_kev_dump_get",
+          "source_type": "restapi",
+          "connection_node_xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+          "connection_node": {
+            "xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+            "name": "ENISA KEV",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.in_enisa",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-02c16f18a684236d",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/api/kev/dump"
+          }
+        }
+      ]
+    },
+    {
+      "xuid": "te2a46f804b7342e0927472899d8a6956",
+      "name": "sources",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "parent_xuid": "td9916c6ae3b844bf9c5142c792399a3b",
+      "path": "/apps/CRACY SBOM/feeds/ENISA KEV/sources",
+      "historization": true,
+      "pos": 6,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:47Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "b7226d6c5facb0db",
+          "addr_xuid": "t450ab0d61c3d41de9ab00225a2b49159__api_kev_dump_get",
+          "source_type": "restapi",
+          "connection_node_xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+          "connection_node": {
+            "xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+            "name": "ENISA KEV",
+            "description": "",
+            "node_type": "",
+            "source_type": "restapi",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "$.sources",
+          "array_mode": "rows",
+          "rest_tag": {
+            "xuid": "restapi-b7226d6c5facb0db",
+            "source_xuid": "",
+            "endpoint_id": "",
+            "addr_xuid": "",
+            "endpoint_path": "/api/kev/dump"
+          }
+        }
+      ]
+    }
+  ],
+  "reference_data": true
+}

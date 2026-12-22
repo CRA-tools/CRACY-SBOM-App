@@ -1,0 +1,153 @@
+{
+  "container": {
+    "xuid": "tde5cf06b9a06513586b544d7cfab3399",
+    "name": "sbom exports",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "",
+    "tablespace_type": "records",
+    "parent_xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+    "path": "/apps/CRACY SBOM/sbom exports",
+    "historization": false,
+    "is_created": false,
+    "created_at": "2026-11-19T09:26:29Z",
+    "modified_at": "2026-11-19T09:26:29Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "t3753e102105d52698db82b6b1938f448",
+      "name": "exported_at",
+      "description": "UTC time of the last export",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "alias": "exported_at",
+      "tablespace_xuid": "tde5cf06b9a06513586b544d7cfab3399",
+      "parent_xuid": "tde5cf06b9a06513586b544d7cfab3399",
+      "path": "/apps/CRACY SBOM/sbom exports/exported_at",
+      "historization": false,
+      "is_created": false,
+      "created_at": "2026-11-19T09:26:29Z",
+      "modified_at": "2026-11-19T09:26:29Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t3753e102105d52698db82b6b1938f448",
+          "addr_xuid": "t3753e102105d52698db82b6b1938f448"
+        }
+      ]
+    },
+    {
+      "xuid": "tf3489bde8acf5d6a9885d6a6244344e7",
+      "name": "serial",
+      "description": "urn:uuid serial made at the first export, kept after",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "alias": "serial",
+      "tablespace_xuid": "tde5cf06b9a06513586b544d7cfab3399",
+      "parent_xuid": "tde5cf06b9a06513586b544d7cfab3399",
+      "path": "/apps/CRACY SBOM/sbom exports/serial",
+      "historization": false,
+      "is_created": false,
+      "created_at": "2026-11-19T09:26:29Z",
+      "modified_at": "2026-11-19T09:26:29Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "tf3489bde8acf5d6a9885d6a6244344e7",
+          "addr_xuid": "tf3489bde8acf5d6a9885d6a6244344e7"
+        }
+      ]
+    },
+    {
+      "xuid": "t75b5d24752ef57cb85c58fc6c3eb2d8b",
+      "name": "source_url",
+      "description": "the repository, as the Export page lists it",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "is_primary_key": true,
+      "is_required": true,
+      "alias": "source_url",
+      "tablespace_xuid": "tde5cf06b9a06513586b544d7cfab3399",
+      "parent_xuid": "tde5cf06b9a06513586b544d7cfab3399",
+      "path": "/apps/CRACY SBOM/sbom exports/source_url",
+      "historization": false,
+      "is_created": false,
+      "created_at": "2026-11-19T09:26:29Z",
+      "modified_at": "2026-11-19T09:26:29Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t75b5d24752ef57cb85c58fc6c3eb2d8b",
+          "addr_xuid": "t75b5d24752ef57cb85c58fc6c3eb2d8b"
+        }
+      ]
+    },
+    {
+      "xuid": "t2862d4fdfe16523fa58ade8a3a363efb",
+      "name": "version",
+      "description": "the number the last export carried",
+      "tag_type": "variable_tag",
+      "data_type": "Int64",
+      "alias": "version",
+      "tablespace_xuid": "tde5cf06b9a06513586b544d7cfab3399",
+      "parent_xuid": "tde5cf06b9a06513586b544d7cfab3399",
+      "path": "/apps/CRACY SBOM/sbom exports/version",
+      "historization": false,
+      "is_created": false,
+      "created_at": "2026-11-19T09:26:29Z",
+      "modified_at": "2026-11-19T09:26:29Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t2862d4fdfe16523fa58ade8a3a363efb",
+          "addr_xuid": "t2862d4fdfe16523fa58ade8a3a363efb"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+[
+  {
+    "xuid": "t1c891dc3375949baaf2b7707b54ccb20",
+    "name": "EPSS",
+    "source_type": "restapi",
+    "raw": {
+      "description": "EPSS daily scores snapshot (gzip CSV)",
+      "edge_name": "",
+      "edge_xuid": "coreedge-xuid",
+      "name": "EPSS",
+      "node_type": "connection_restapi",
+      "registered_at": 1784898001,
+      "rest_client_config": {
+        "base_url": "https://epss.empiricalsecurity.com",
+        "timeout_sec": 60,
+        "tls_verify": true
+      },
+      "rest_endpoint_config": [
+        {
+          "addr_xuid": "t1c891dc3375949baaf2b7707b54ccb20-tbc4f5932f93b49328e7eb2e914e49ca5",
+          "execution_mode": "single_call",
+          "inbound_script_config": {
+            "code": "def process(payload, meta):\n    text = payload if isinstance(payload, str) else str(payload)\n    rows = []\n    header = None\n    for raw in text.splitlines():\n        line = raw.strip()\n        if not line:\n            continue\n        if line.startswith(\"#\"):\n            continue\n        parts = line.split(\",\")\n        if header is None:\n            header = [h.strip() for h in parts]\n            continue\n        if len(parts) \u003c len(header):\n            continue\n        row = {col: parts[i].strip() for i, col in enumerate(header)}\n        try:\n            row[\"epss\"] = float(row[\"epss\"])\n        except (KeyError, ValueError):\n            pass\n        try:\n            row[\"percentile\"] = float(row[\"percentile\"])\n        except (KeyError, ValueError):\n            pass\n        rows.append(row)\n    meta[\"snapshot\"] = True\n    return rows\n",
+            "enabled": true,
+            "timeout_ms": 8000
+          },
+          "method": "GET",
+          "name": "EPSS current scores",
+          "outbound_script_config": {
+            "enabled": false
+          },
+          "path": "/epss_scores-current.csv.gz",
+          "poll_interval_sec": 86400,
+          "pre_script_config": {
+            "code": "def process(payload, meta):\n    meta[\"request_headers\"] = {\"User-Agent\": \"otdots-epss/1.0\", \"Accept\": \"application/gzip\"}\n    return payload\n",
+            "enabled": true,
+            "timeout_ms": 5000
+          },
+          "xuid": "tbc4f5932f93b49328e7eb2e914e49ca5"
+        }
+      ],
+      "source_type": "restapi",
+      "start_step": 0,
+      "steps_completed": 0,
+      "xuid": "t1c891dc3375949baaf2b7707b54ccb20"
+    }
+  },
+  {
+    "xuid": "t450ab0d61c3d41de9ab00225a2b49159",
+    "name": "ENISA KEV",
+    "source_type": "restapi",
+    "raw": {
+      "description": "EUVD exploited-vulnerabilities (rich, paginated) ",
+      "edge_name": "",
+      "edge_xuid": "coreedge-xuid",
+      "name": "ENISA KEV",
+      "node_type": "connection_restapi",
+      "registered_at": 1782900667,
+      "rest_client_config": {
+        "base_url": "https://euvdservices.enisa.europa.eu",
+        "timeout_sec": 63,
+        "tls_verify": true
+      },
+      "rest_endpoint_config": [
+        {
+          "addr_xuid": "t450ab0d61c3d41de9ab00225a2b49159__api_kev_dump_get",
+          "execution_mode": "single_call",
+          "inbound_script_config": {
+            "code": "import json\n\ndef process(payload, meta):\n    items = json.loads(payload) if isinstance(payload, str) else payload\n    if isinstance(items, dict):\n        items = items.get(\"items\") or items.get(\"data\") or []\n    rows = []\n    for v in items or []:\n        cve = (v.get(\"cveId\") or \"\").strip().upper()\n        if not cve:\n            continue\n        srcs = v.get(\"sources\") or []\n        if isinstance(srcs, str):\n            srcs = [srcs]\n        rows.append({\n            \"cve_id\":     cve,                                   # key\n            \"euvd_id\":    v.get(\"euvdId\", \"\"),\n            \"date_added\": v.get(\"dateAdded\", \"\"),\n            \"sources\":    \",\".join(srcs),\n            \"in_cisa\":    \"true\" if \"cisa_kev\"  in srcs else \"false\",\n            \"in_enisa\":   \"true\" if \"eukev_kev\" in srcs else \"false\",   # note: eukev_kev, NOT eu_kev\n        })\n    meta[\"snapshot\"] = True     # replace the whole table each poll (~1,634 rows)\n    return rows",
+            "enabled": true
+          },
+          "method": "GET",
+          "name": "/api/kev/dump_GET_dump",
+          "outbound_script_config": {
+            "enabled": false
+          },
+          "path": "/api/kev/dump",
+          "poll_interval_sec": 86400,
+          "pre_script_config": {
+            "code": "def process(payload, meta):\n    h = meta.get(\"request_headers\", {}) or {}\n    h[\"User-Agent\"] = \"otdots-kev/1.0\"\n    h[\"Accept\"] = \"application/json\"\n    meta[\"request_headers\"] = h\n    return payload",
+            "enabled": true
+          },
+          "xuid": "teec9378891764188935b788174e55669"
+        }
+      ],
+      "source_type": "restapi",
+      "start_step": 0,
+      "steps_completed": 0,
+      "xuid": "t450ab0d61c3d41de9ab00225a2b49159"
+    }
+  },
+  {
+    "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+    "name": "SBOM scans",
+    "source_type": "custom",
+    "create_in": "customers",
+    "raw": {
+      "custom_connector_id": "otdots.sbom",
+      "custom_connector_version": "1.2.13",
+      "custom_settings_json": "{}",
+      "custom_streams_json": "[]",
+      "description": "Scans repositories and images for their packages and vulnerabilities (otdots.sbom).",
+      "edge_name": "",
+      "edge_xuid": "coreedge-xuid",
+      "name": "SBOM scans",
+      "node_type": "connection_custom",
+      "registered_at": 0,
+      "source_type": "custom",
+      "start_step": 0,
+      "steps_completed": 0,
+      "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94"
+    }
+  },
+  {
+    "xuid": "tc9bfb2211e82468fa69d986c6df14cbe",
+    "name": "KEV Cisa",
+    "source_type": "restapi",
+    "raw": {
+      "description": "",
+      "edge_name": "",
+      "edge_xuid": "coreedge-xuid",
+      "name": "KEV Cisa",
+      "node_type": "connection_restapi",
+      "registered_at": 1782719103,
+      "rest_client_config": {
+        "base_url": "https://raw.githubusercontent.com",
+        "timeout_sec": 27,
+        "tls_verify": true
+      },
+      "rest_endpoint_config": [
+        {
+          "addr_xuid": "tc9bfb2211e82468fa69d986c6df14cbe__cisagov_kev_data_develop_known_exploited_vulnerabilities_csv__get",
+          "execution_mode": "single_call",
+          "inbound_script_config": {
+            "code": "def process(payload, meta):\n    # payload = KEV CSV text. Unlike EPSS, fields are RFC-4180 quoted\n    # (commas/newlines inside quotes, \"\" for an escaped quote), so we can't\n    # just split on commas.\n    rows = parse_csv(payload) if isinstance(payload, str) else []\n    header = rows[0] if rows else []\n\n    if \"cveID\" not in header:\n        # Bad fetch (e.g. 404). Return [] WITHOUT snapshot so we don't\n        # truncate the existing table on a transient failure.\n        req = meta.get(\"current_request\", {})\n        print(\"KEV fetch failed: status=%s path=%r preview=%r\"\n              % (meta.get(\"status_code\"), req.get(\"path\"),\n                 payload[:200] if isinstance(payload, str) else payload))\n        return []\n\n    records = [dict(zip(header, r)) for r in rows[1:]]\n    meta[\"snapshot\"] = True          # truncate-and-reload, same as EPSS\n    return records\n\n\ndef parse_csv(text):\n    rows, record, field = [], [], []\n    in_quotes = False\n    i, n = 0, len(text)\n    while i \u003c n:\n        ch = text[i]\n        if in_quotes:\n            if ch == '\"':\n                if i + 1 \u003c n and text[i + 1] == '\"':\n                    field.append('\"')\n                    i += 2\n                    continue\n                in_quotes = False\n            else:\n                field.append(ch)\n            i += 1\n            continue\n        if ch == '\"':\n            in_quotes = True\n        elif ch == ',':\n            record.append(\"\".join(field)); field = []\n        elif ch == '\\n' or ch == '\\r':\n            record.append(\"\".join(field)); field = []\n            rows.append(record); record = []\n            if ch == '\\r' and i + 1 \u003c n and text[i + 1] == '\\n':\n                i += 1\n        else:\n            field.append(ch)\n        i += 1\n    if field or record:\n        record.append(\"\".join(field))\n        rows.append(record)\n    return [r for r in rows if not (len(r) == 1 and r[0] == \"\")]",
+            "enabled": true
+          },
+          "method": "GET",
+          "name": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv_GET_77e5",
+          "outbound_script_config": {
+            "enabled": false
+          },
+          "path": "/cisagov/kev-data/develop/known_exploited_vulnerabilities.csv",
+          "poll_interval_sec": 86400,
+          "pre_script_config": {
+            "code": "def process(payload, meta):\n    # KEV download is unauthenticated. Just set a User-Agent; the node then\n    # GETs the fixed CSV path configured on the endpoint.\n    print(\"PYEXEC CHECK: KEV pre-script running\")\n    meta[\"request_headers\"] = {\"User-Agent\": \"otdots-kev/1.0\"}\n    return payload",
+            "enabled": true
+          },
+          "xuid": "t515999845055491990d45a65a25e77e5"
+        }
+      ],
+      "source_type": "restapi",
+      "start_step": 0,
+      "steps_completed": 0,
+      "xuid": "tc9bfb2211e82468fa69d986c6df14cbe"
+    }
+  }
+]

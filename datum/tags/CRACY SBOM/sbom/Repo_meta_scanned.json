@@ -1,0 +1,501 @@
+{
+  "container": {
+    "xuid": "t58a27b30db714e1da614fd3a2e53e373",
+    "name": "Repo_meta_scanned",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "",
+    "tablespace_type": "events",
+    "parent_xuid": "td5a0765520cd472796bf5a043b905676",
+    "path": "/apps/CRACY SBOM/sbom/Repo_meta_scanned",
+    "historization": true,
+    "pos": 3,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      },
+      {
+        "key": "tablespace_type",
+        "value": "wide",
+        "pos": 1
+      }
+    ],
+    "is_created": false,
+    "created_at": "2026-07-14T09:41:50Z",
+    "modified_at": "2026-09-28T08:11:42Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "tb9ce04128a925a849c2cff5c96cc5a42",
+      "name": "commit",
+      "description": "The commit scanned (empty for an image)",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "commit",
+      "tablespace_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "parent_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "path": "/apps/CRACY SBOM/sbom/Repo_meta_scanned/commit",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-12-17T10:39:39Z",
+      "modified_at": "2026-12-17T10:39:39Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "728484a29c039cac",
+          "addr_xuid": "6d5128fb6c533407e00cb423bf780ba6f9b886af",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "commit",
+          "custom_address": "{\"output\":\"metadata\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "tbaadbf7b32a1457fa40289d2328d02ab",
+      "name": "scan_at",
+      "tag_type": "connection_tag",
+      "data_type": "Int64",
+      "tablespace_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "parent_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "path": "/apps/CRACY SBOM/sbom/Repo_meta_scanned/scan_at",
+      "historization": true,
+      "pos": 3,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:48Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "15042ea8bcef99ff",
+          "addr_xuid": "6d5128fb6c533407e00cb423bf780ba6f9b886af",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "scan_at",
+          "custom_address": "{\"output\":\"metadata\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "tb1b3472fa39b5781a2d260fb1b7076b2",
+      "name": "scan_type",
+      "description": "full or rematch",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "scan_type",
+      "tablespace_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "parent_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "path": "/apps/CRACY SBOM/sbom/Repo_meta_scanned/scan_type",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-12-17T10:39:39Z",
+      "modified_at": "2026-12-17T10:39:39Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "9ac2302ea460630e",
+          "addr_xuid": "6d5128fb6c533407e00cb423bf780ba6f9b886af",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "scan_type",
+          "custom_address": "{\"output\":\"metadata\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t1eef89ab0a6f4b2dbde5f4917956581c",
+      "name": "source_url",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "parent_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "path": "/apps/CRACY SBOM/sbom/Repo_meta_scanned/source_url",
+      "historization": true,
+      "pos": 1,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:48Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "e6ae820678065a40",
+          "addr_xuid": "6d5128fb6c533407e00cb423bf780ba6f9b886af",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "source_url",
+          "custom_address": "{\"output\":\"metadata\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t5d775a2fbfe848ff9cae97124b8a4a03",
+      "name": "total_packages",
+      "tag_type": "connection_tag",
+      "data_type": "Int64",
+      "tablespace_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "parent_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "path": "/apps/CRACY SBOM/sbom/Repo_meta_scanned/total_packages",
+      "historization": true,
+      "pos": 4,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:48Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "70f7312bb3206331",
+          "addr_xuid": "6d5128fb6c533407e00cb423bf780ba6f9b886af",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "total_packages",
+          "custom_address": "{\"output\":\"metadata\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "td79a59bbb9b34b2c851730d5edc19ac9",
+      "name": "total_rels",
+      "tag_type": "connection_tag",
+      "data_type": "Int64",
+      "tablespace_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "parent_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "path": "/apps/CRACY SBOM/sbom/Repo_meta_scanned/total_rels",
+      "historization": true,
+      "pos": 5,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:48Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "230e04ec1aa41134",
+          "addr_xuid": "6d5128fb6c533407e00cb423bf780ba6f9b886af",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "total_rels",
+          "custom_address": "{\"output\":\"metadata\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t4603e21a97534668b58d13e0b96526ac",
+      "name": "total_vulns",
+      "tag_type": "connection_tag",
+      "data_type": "Int64",
+      "tablespace_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "parent_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "path": "/apps/CRACY SBOM/sbom/Repo_meta_scanned/total_vulns",
+      "historization": true,
+      "pos": 6,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:48Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "7f60ada2bd72ff31",
+          "addr_xuid": "6d5128fb6c533407e00cb423bf780ba6f9b886af",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "total_vulns",
+          "custom_address": "{\"output\":\"metadata\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "t3d72f30d409542b8b9169a20991800fa",
+      "name": "url_type",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "tablespace_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "parent_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "path": "/apps/CRACY SBOM/sbom/Repo_meta_scanned/url_type",
+      "historization": true,
+      "pos": 2,
+      "is_created": false,
+      "created_at": "2026-07-14T09:41:51Z",
+      "modified_at": "2026-09-28T08:11:48Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "19ec9727d9e81123",
+          "addr_xuid": "6d5128fb6c533407e00cb423bf780ba6f9b886af",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "url_type",
+          "custom_address": "{\"output\":\"metadata\",\"target\":\"*\"}"
+        }
+      ]
+    },
+    {
+      "xuid": "tfb50a8e83341496596b999c6f822a58b",
+      "name": "vuln_status",
+      "description": "matched, waiting (no vulnerability database on the edge yet), predates or off (connector 1.2.2); empty from 1.2.0 and 1.2.1",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "vuln_status",
+      "tablespace_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "parent_xuid": "t58a27b30db714e1da614fd3a2e53e373",
+      "path": "/apps/CRACY SBOM/sbom/Repo_meta_scanned/vuln_status",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-12-17T10:39:39Z",
+      "modified_at": "2026-12-17T10:39:39Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "4089950b03a3f1d6",
+          "addr_xuid": "6d5128fb6c533407e00cb423bf780ba6f9b886af",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "json_key": "vuln_status",
+          "custom_address": "{\"output\":\"metadata\",\"target\":\"*\"}"
+        }
+      ]
+    }
+  ]
+}

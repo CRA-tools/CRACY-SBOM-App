@@ -1,0 +1,189 @@
+{
+  "container": {
+    "xuid": "te7421225324f404db0ef276f302772e6",
+    "name": "components",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "",
+    "tablespace_xuid": "tagspace",
+    "tablespace_type": "records",
+    "parent_xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+    "path": "/apps/CRACY SBOM/components",
+    "historization": false,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      }
+    ],
+    "is_created": true,
+    "created_at": "2026-07-24T14:21:37Z",
+    "modified_at": "2026-09-28T08:11:26Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "t9944dc0006f54c7987671a203c8e68da",
+      "name": "component_id",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "is_primary_key": true,
+      "is_required": true,
+      "alias": "component_id",
+      "is_unique": false,
+      "tablespace_xuid": "te7421225324f404db0ef276f302772e6",
+      "parent_xuid": "te7421225324f404db0ef276f302772e6",
+      "path": "/apps/CRACY SBOM/components/component_id",
+      "historization": true,
+      "is_created": true,
+      "created_at": "2026-07-24T14:21:50Z",
+      "modified_at": "2026-09-28T08:11:42Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t9944dc0006f54c7987671a203c8e68da",
+          "addr_xuid": "t9944dc0006f54c7987671a203c8e68da"
+        }
+      ]
+    },
+    {
+      "xuid": "t0cecf24e84f74368b32f873453dcebf0",
+      "name": "created_at",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "alias": "created_at",
+      "tablespace_xuid": "te7421225324f404db0ef276f302772e6",
+      "parent_xuid": "te7421225324f404db0ef276f302772e6",
+      "path": "/apps/CRACY SBOM/components/created_at",
+      "historization": true,
+      "is_created": true,
+      "created_at": "2026-07-24T14:21:58Z",
+      "modified_at": "2026-09-28T08:11:42Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t0cecf24e84f74368b32f873453dcebf0",
+          "addr_xuid": "t0cecf24e84f74368b32f873453dcebf0"
+        }
+      ]
+    },
+    {
+      "xuid": "tb29b422f43334cc8b66f37cf6add608c",
+      "name": "name",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "is_required": true,
+      "alias": "name",
+      "tablespace_xuid": "te7421225324f404db0ef276f302772e6",
+      "parent_xuid": "te7421225324f404db0ef276f302772e6",
+      "path": "/apps/CRACY SBOM/components/name",
+      "historization": true,
+      "is_created": true,
+      "created_at": "2026-07-24T14:21:55Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "tb29b422f43334cc8b66f37cf6add608c",
+          "addr_xuid": "tb29b422f43334cc8b66f37cf6add608c"
+        }
+      ]
+    },
+    {
+      "xuid": "t01a06e087ac2416386be8652dd23cd50",
+      "name": "product_id",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "is_required": true,
+      "alias": "product_id",
+      "tablespace_xuid": "te7421225324f404db0ef276f302772e6",
+      "parent_xuid": "te7421225324f404db0ef276f302772e6",
+      "path": "/apps/CRACY SBOM/components/product_id",
+      "historization": true,
+      "is_created": true,
+      "created_at": "2026-07-24T14:21:55Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t01a06e087ac2416386be8652dd23cd50",
+          "addr_xuid": "t01a06e087ac2416386be8652dd23cd50"
+        }
+      ]
+    },
+    {
+      "xuid": "t07b387a3c97b44fd9e1a46b29b7c2392",
+      "name": "type",
+      "tag_type": "variable_tag",
+      "data_type": "String",
+      "alias": "type",
+      "tablespace_xuid": "te7421225324f404db0ef276f302772e6",
+      "parent_xuid": "te7421225324f404db0ef276f302772e6",
+      "path": "/apps/CRACY SBOM/components/type",
+      "historization": true,
+      "is_created": true,
+      "created_at": "2026-07-24T14:21:56Z",
+      "modified_at": "2026-09-28T08:11:45Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "t07b387a3c97b44fd9e1a46b29b7c2392",
+          "addr_xuid": "t07b387a3c97b44fd9e1a46b29b7c2392"
+        }
+      ]
+    }
+  ]
+}

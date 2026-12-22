@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "repos",
+    "name": "Repos",
+    "pageXUID": "app-1779375449192679936-repos",
+    "isHome": true,
+    "pageType": "source"
+  },
+  {
+    "slug": "welcome",
+    "name": "Welcome",
+    "pageXUID": "welcome"
+  },
+  {
+    "slug": "login-page",
+    "name": "Login Page",
+    "pageXUID": "app-1779375449192679936-login-layout"
+  },
+  {
+    "slug": "app-menu-layout",
+    "name": "App Menu Layout",
+    "pageXUID": "t4389e79b90044e9b856553ad63641afe",
+    "pageType": "layout"
+  },
+  {
+    "slug": "connections",
+    "name": "Connections",
+    "pageXUID": "tc3e3555893094c12bdb9375386225f9c",
+    "pageType": "source"
+  },
+  {
+    "slug": "data-model",
+    "name": "Data Model",
+    "pageXUID": "t29e8f63c18e04e429c264735d52f7522",
+    "pageType": "source"
+  }
+]
