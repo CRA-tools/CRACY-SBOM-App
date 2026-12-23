@@ -3,9 +3,10 @@
 #
 #   curl -fsSL --proto '=https' https://raw.githubusercontent.com/CRA-tools/CRACY-SBOM-App/main/install.sh | bash
 #
-# It runs the OTdots installer (https://github.com/otdots/otdots-deploy) with this app and its
-# connector. Options, after "bash -s --" when piped, are that installer's: --host, --dir,
-# --tag, --file (see its README). Sign in afterwards and open Apps: the app stands under
+# It runs the OTdots installer (https://github.com/otdots/otdots-deploy) with this app, and
+# builds the app's connector on this machine from its source, not signed (Docker builds its
+# tools: about 10 minutes the first time). Options, after "bash -s --" when piped, are that
+# installer's: --host, --dir, --tag, --file (see its README). Sign in afterwards and open Apps: the app stands under
 # "Ready to import".
 set -euo pipefail
 
@@ -13,7 +14,8 @@ set -euo pipefail
 main() {
   local raw="${OTDOTS_DEPLOY_RAW:-https://raw.githubusercontent.com/otdots/otdots-deploy/main}"
   local app="https://github.com/CRA-tools/CRACY-SBOM-App"
-  local connector="https://github.com/CRA-tools/CRACY-SBOM-Connector/releases/download/v{version}/{id}-{version}-linux-amd64.otconn"
+  # The connector's source at the tag of the version datum/connectors.json names.
+  local connector="https://github.com/CRA-tools/CRACY-SBOM-Connector#v{version}"
   local installer
   command -v curl >/dev/null 2>&1 || { echo "ERROR: curl is not installed." >&2; exit 1; }
   installer="$(curl -fsSL --proto '=https' --proto-redir '=https' "$raw/install.sh")" \
@@ -27,7 +29,7 @@ main() {
   exec bash -c "$installer" install.sh \
     --offer-app "$app" \
     --offer-description "Lists the software inside code and container images, and its known weaknesses." \
-    --offer-connector "$connector" "$@"
+    --build-connector "$connector" "$@"
 }
 
 main "$@" </dev/null

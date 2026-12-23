@@ -53,10 +53,17 @@ imported connector types allowed. That is enough for this app.
 ## Install the app
 
 Installed with the command above, the app and its connector stand on **Apps** under
-**Ready to import**: import them from there. The connector is fetched from the
-[CRACY SBOM Connector releases](https://github.com/CRA-tools/CRACY-SBOM-Connector/releases), at
-the version `datum/connectors.json` names; until that release exists, the installer warns and
-only the app is offered. On another installation:
+**Ready to import**: import them from there. The install builds the connector on the machine
+from the [CRACY SBOM Connector](https://github.com/CRA-tools/CRACY-SBOM-Connector) source, at
+the version `datum/connectors.json` names. The build needs Docker, which the install needs
+anyway, and takes about 10 minutes the first time; running the command again does not build the
+same version twice. If the build fails, the installer warns and only the app is offered.
+
+The connector built this way is **not signed**: the console shows it as **Not signed**, with the
+repository and the commit it was built from, and asks you to tick **I trust this source** before
+it imports it.
+
+On another installation:
 
 1. In the install's first organisation, import the CRACY SBOM Connector:
    the **Connector types** page (**Import**) (see the connector's README).
