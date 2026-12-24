@@ -17,6 +17,8 @@ The older `.arch/` tree (architecture memory from the first scaffold) was remove
 | `04_implementation_plan/` | `backlog.md` — built vs planned, open items | after code |
 | `05_user_documentation/` | how a person uses the app | after code |
 
+[DEVELOPING.md](DEVELOPING.md) says how to build, test and import the app by hand.
+
 Each folder has a `README.md` saying what belongs there and a `_TEMPLATE.md` to copy.
 Never fill a `_TEMPLATE.md` in place.
 
