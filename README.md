@@ -10,7 +10,10 @@ vulnerabilities it has, and what to fix first. It was developed in the CRACY pro
 - **Remediation**: a list of what to fix first, with a status for each finding.
 - **Products and export**: group sources into products and export their SBOM.
 
-CRACY runs on [OTdots](https://otdots.com). One command installs both on your machine. You need no
+CRACY runs on [OTdots](https://otdots.com). One command installs both on your machine.
+The scanning is done by the CRACY connector, whose code is in
+[CRACY-SBOM-Connector](https://github.com/CRA-tools/CRACY-SBOM-Connector); the installer builds
+the connector from that repository on your machine. You need no
 licence: without one, OTdots is free, with no end date, for 1 app and 1 user.
 
 ## Install
@@ -50,7 +53,7 @@ that line says the connector is not offered, run the same command again before y
    **Done**.
 6. On the app's card, press **Build production** and wait until it says **Production is built**;
    this takes several minutes. Then press **Start**.
-7. On the same card, open the **⋮** menu and choose **Open in a new tab**. This is CRACY.
+7. On the same card, open the **⋮** menu and choose **Open in a new tab**. This is the CRACY SBOM management tool.
 8. In CRACY's menu, open **Sources** and press **Add Repo**. Enter the address of a Git repository,
    for example `https://github.com/org/repo`, and press **Add Repository**.
 9. The first scan starts by itself, and its results appear on **Sources**. To scan again later,
