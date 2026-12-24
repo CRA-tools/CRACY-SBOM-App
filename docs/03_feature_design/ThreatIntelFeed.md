@@ -12,7 +12,7 @@ sources:
   - datum/tags/CRACY SBOM/feeds/epss snapshot.json
 depends_on: [VulnerabilityFinding]
 decisions: []
-updated: 2026-12-18
+updated: 2026-12-24
 ---
 
 # ThreatIntelFeed
@@ -83,7 +83,25 @@ Columns (all connection tags):
   answered, stops at the first refused or timed-out chunk and reports the reason, and
   says whether it was interrupted. An interrupted pass (newer scan data, or a retry
   overtaken by it) runs again for the CVEs not yet asked, EPSS's as KEV's and ENISA's
-  (`epssPass`, as `kev7Pass` and `enisaPass`). The minute's retry timer is `feedRetry`:
+  (`epssPass`, as `kev7Pass` and `enisaPass`). The rows it did get are shown at once: their
+  CVEs count as asked, so no later pass would bring them (before 2026-12-24 they were kept and
+  never shown, and EPSS read 0 in scope after a reload in the middle of its lookup). A finding
+  that comes in with that reload finds the row by its CVE, as every view does.
+  **An EPSS answer without a row is not final** (2026-12-24, REQ-002 R-106). The platform's fetch
+  empties the table and fills it again in batches, daily and at each start of the edge: about
+  2.5 seconds for 433,425 rows in one measured fetch. A page
+  that asks in that time gets no rows, or some of them, as a good answer. EPSS scores nearly
+  every published CVE, so a missing row is worth asking again (`epssNoRow`): a CVE answered without
+  one is due again a minute after that answer, never sooner, whatever runs the pass (a reload
+  of the findings, another feed's retry). While EPSS has given this page no row at all it is due every
+  minute, however long the fill takes; after that once more, then it stays without a score (a fill
+  slower than a minute can still lose a CVE until the page is opened again). EPSS is not "checked"
+  until every CVE answered without a row was asked its second time, so the to-do list gives
+  no all-clear on the first answer (R-108); the repeats after that leave "checked" as it is. No
+  *unavailable* band shows: the feed did answer. Threat Intel's *no rows yet* follows: its newest-row
+  read runs again each minute while a feed is empty, and a feed that gave a finding a row is not
+  called empty. CISA KEV, ENISA and the hand-added findings' reads have no such repeat (Known gaps).
+  The minute's retry timer is `feedRetry`:
   one timer at a time, cleared when the page unmounts, and none started after that, so
   a read that fails after the app closed schedules nothing.
 - **Query by CVE, never bulk-fetch** (`useSbomData`, `pagesrc/repos/page.tsx:371-505`).
@@ -397,6 +415,12 @@ Columns (all connection tags):
 
 ## Known gaps
 
+- **A feed read while it is being filled** (2026-12-24). A scanned CVE's EPSS read is asked again
+  (above); two others are not. CISA KEV and ENISA EUVD: most CVEs are rightly not on them, so a missing
+  row says nothing; an empty table is noticed only when the newest-row read falls in the
+  same gap, otherwise a CVE reads as not listed until the app is opened again. A
+  hand-added finding's EPSS score stays missing until its findings reload. The cure for all of them is
+  the platform's: fill a new table and swap it in, so no reader sees the gap.
 - **ENISA column drift** (plan doc, Open 2). The page's `ENISA_*_TAG` constants
   (`:43-55`) name XUIDs that are not columns of `ENISA KEV`, and the ENISA query
   reads `base_score`, `epss`, `exploited_since` and `date_updated` (`:494`), which

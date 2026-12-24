@@ -300,6 +300,8 @@ function typeColor(t:string){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCo
 function useSbomData(natsClient:any){
   const kev7Map=useRef<Record<string,Kev7Row>>({});const enisaMap=useRef<Record<string,EnisaRow>>({});const epssMap=useRef<Record<string,EpssRow>>({});
   const epssQueried=useRef<Set<string>>(new Set());const epssBusy=useRef(false);
+  // The CVEs EPSS answered without a row and is to be asked about again: when, how many times so far, and whether the next one is the last.
+  const epssNoRow=useRef<Map<string,{at:number;times:number;last:boolean}>>(new Map());
   const kev7Queried=useRef<Set<string>>(new Set());const kev7Busy=useRef(false);
   const enisaQueried=useRef<Set<string>>(new Set());const enisaBusy=useRef(false);
   const kev7Again=useRef(false),enisaAgain=useRef(false); // re-ask once the running pass ends (T2223)
@@ -521,9 +523,14 @@ function useSbomData(natsClient:any){
     const CVE_RE=/CVE-\d{4}-\d+/gi;
     const cvesOf=(v:VulnRow):string[]=>{const out=new Set<string>();const s=v.cve_urls||"";let m:RegExpExecArray|null;CVE_RE.lastIndex=0;while((m=CVE_RE.exec(s)))out.add(m[0].toUpperCase());const vid=(v.vulnerability_id||"").trim().toUpperCase();if(/^CVE-\d{4}-\d+$/.test(vid))out.add(vid);return[...out];};
     const cveToVulnIds=new Map<string,Set<string>>();const want:string[]=[];const seen=new Set<string>();
-    for(const v of vulns){const vid=(v.vulnerability_id||"").trim().toUpperCase();for(const cve of cvesOf(v)){if(!cveToVulnIds.has(cve))cveToVulnIds.set(cve,new Set());if(vid)cveToVulnIds.get(cve)!.add(vid);if(!seen.has(cve)){seen.add(cve);if(!epssQueried.current.has(cve))want.push(cve);}}}
-    if(want.length===0){setEpssChecked(vulns.length>0);return;}
-    setEpssChecked(false);
+    // Answered without a row: due again a minute after that answer, whatever runs this pass (59 s: the timer's own minute counts).
+    const due=(cve:string)=>{const n=epssNoRow.current.get(cve);return!!n&&Date.now()-n.at>=59_000;};
+    for(const v of vulns){const vid=(v.vulnerability_id||"").trim().toUpperCase();for(const cve of cvesOf(v)){if(!cveToVulnIds.has(cve))cveToVulnIds.set(cve,new Set());if(vid)cveToVulnIds.get(cve)!.add(vid);if(!seen.has(cve)){seen.add(cve);if(!epssQueried.current.has(cve)||due(cve))want.push(cve);}}}
+    const waiting=()=>[...seen].filter(c=>epssNoRow.current.has(c));
+    const firstRepeatDone=()=>waiting().every(c=>epssNoRow.current.get(c)!.times>1);
+    if(want.length===0){if(waiting().length>0)retry.current?.schedule();setEpssChecked(vulns.length>0&&firstRepeatDone());return;}
+    // Not checked until every CVE was answered, and one answered without a row was asked again; the later repeats leave it as it is.
+    if(want.some(c=>(epssNoRow.current.get(c)?.times??0)<2))setEpssChecked(false);
     let cancelled=false;epssBusy.current=true;
     // Confirmed AstFilter IN shape (code-traced against reader.ASTFilter / astquery.ASTFilter):
     //   { op:"in", field:"cve", value:[...] }
@@ -554,12 +561,21 @@ function useSbomData(natsClient:any){
               epssMap.current[cve]=row;added++;
               const vids=cveToVulnIds.get(cve);if(vids)for(const vid of vids)epssMap.current[vid]=row; // also index under GHSA id(s) for render lookups
             }
-            if(!cancelled&&added>0)setEpssLookup({...epssMap.current});}});
+            // Shown even when newer findings interrupted the pass: its CVEs count as asked, so no later pass reads them again.
+            if(added>0)setEpssLookup({...epssMap.current});
+            // The daily fetch empties the table before it fills it: a CVE answered without a row is asked again at the
+            // minute's retry, every minute while EPSS has given no row at all, else once more (ThreatIntelFeed.md).
+            const none=Object.keys(epssMap.current).length===0;
+            for(const cve of chunkSet){
+              const before=epssNoRow.current.get(cve);
+              if(epssMap.current[cve]||before?.last)epssNoRow.current.delete(cve);
+              else epssNoRow.current.set(cve,{at:Date.now(),times:(before?.times??0)+1,last:!none});
+            }}});
       }catch(e){console.error("[EPSS] query-by-CVE failed",e);}
       finally{
         epssBusy.current=false;
         // Interrupted (newer scan data, or a retry it overtook): run again for the CVEs not asked yet, as CISA and ENISA do.
-        if(pass.cancelled||cancelled)setEpssPass(p=>p+1);else if(!pass.failed)setEpssChecked(true);
+        if(pass.cancelled||cancelled)setEpssPass(p=>p+1);else if(!pass.failed){setEpssChecked(firstRepeatDone());if(waiting().length>0)retry.current?.schedule();}
       }
     })();
     return()=>{cancelled=true;};
@@ -596,7 +612,8 @@ function useSbomData(natsClient:any){
               kev7Map.current[cve]=row;added++;
               const vids=cveToVulnIds.get(cve);if(vids)for(const vid of vids)kev7Map.current[vid]=row; // also index under GHSA id(s)
             }
-            if(!cancelled&&added>0)setKev7Lookup({...kev7Map.current});}});
+            // Shown even when newer findings interrupted the pass: its CVEs count as asked, so no later pass reads them again.
+            if(added>0)setKev7Lookup({...kev7Map.current});}});
       }catch(e){console.error("[CISA] KEV query-by-CVE failed",e);}
       finally{
         kev7Busy.current=false;
@@ -637,7 +654,8 @@ function useSbomData(natsClient:any){
               enisaMap.current[cve]=row;added++;
               const vids=cveToVulnIds.get(cve);if(vids)for(const vid of vids)enisaMap.current[vid]=row; // also index under GHSA id(s)
             }
-            if(!cancelled&&added>0)setEnisaLookup({...enisaMap.current});}});
+            // Shown even when newer findings interrupted the pass: its CVEs count as asked, so no later pass reads them again.
+            if(added>0)setEnisaLookup({...enisaMap.current});}});
       }catch(e){console.error("[ENISA] KEV query-by-CVE failed",e);}
       finally{
         enisaBusy.current=false;
@@ -1703,10 +1721,10 @@ function ThreatIntelPage({natsClient,vulns,pkgs,metaByScan,connected,kev7Lookup,
   // A feed read with no rows says so in plain words (T2124); one that did not answer is left out
   // A read that is refused or times out says "<feed> unavailable" here (the band above the page shows
   // only the CVE passes' failures). Read when the page opens, again whenever the set of unavailable
-  // feeds changes (a feed went down or came back, D318 (7)), and a minute after a refused read, on the
+  // feeds changes (a feed went down or came back, D318 (7)), and a minute after a refused or empty read, on the
   // page's own timer (T2161).
   const[fresh,setFresh]=useState<{epss?:number;kev?:number;enisa?:number}>({});
-  const[emptyFeeds,setEmptyFeeds]=useState<string[]>([]);
+  const[readEmpty,setReadEmpty]=useState<string[]>([]);
   const[readDown,setReadDown]=useState<string[]>([]);
   const[readTick,setReadTick]=useState(0);
   const readRetry=useRef<FeedRetry|null>(null);
@@ -1718,11 +1736,14 @@ function ThreatIntelPage({natsClient,vulns,pkgs,metaByScan,connected,kev7Lookup,
       const ms=(k:keyof typeof st)=>{const x=st[k];return x.kind==="time"?x.ms:undefined;};
       const keys=["epss","kev","enisa"] as const;
       setFresh({epss:ms("epss"),kev:ms("kev"),enisa:ms("enisa")});
-      setEmptyFeeds(keys.filter(k=>st[k].kind==="empty"));
+      const empty=keys.filter(k=>st[k].kind==="empty");setReadEmpty(empty);
       const down=keys.filter(k=>st[k].kind==="unavailable");setReadDown(down);
-      if(down.length>0)readRetry.current?.schedule();})();
+      if(down.length>0||empty.length>0)readRetry.current?.schedule();})();
     return()=>{live=false;};
   },[natsClient,downKey,readTick]);
+  // A feed that gave a finding a row holds rows, whatever its newest-row read said a moment before (the daily fetch).
+  const gave:Record<string,object>={epss:epssLookup,kev:kev7Lookup,enisa:enisaLookup};
+  const emptyFeeds=readEmpty.filter(k=>Object.keys(gave[k]).length===0);
   const FEED_LABEL:Record<string,string>={epss:"EPSS",kev:"CISA KEV",enisa:"ENISA"};
   // No all-clear while CISA KEV, EPSS or ENISA EUVD is unavailable, not yet asked about every CVE, or holds no rows
   // (REQ-002 R-108, the product owner's answer A, T2189).

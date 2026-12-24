@@ -474,3 +474,152 @@ test("threatIntelEmpty: not-matched words first, then no CVE behind the findings
   assert.deepEqual(lib.threatIntelEmpty({ findings: 3, notMatched: nm }), { words: "1 of 2 sources matched · Not matched: Match vulnerabilities is off on the connection", noCves: false });
   assert.deepEqual(lib.threatIntelEmpty({ findings: 0, notMatched: { words: nm.words, partial: "" } }), { words: nm.words, noCves: false });
 });
+
+// The page's own three lookups, cut out of pagesrc/repos/page.tsx and run with a small stand-in for React:
+// a state change runs the effect again when one of its dependencies changed, after its cleanup.
+const pageSrc = fs.readFileSync(path.join(here, "../../pagesrc/repos/page.tsx"), "utf8");
+const FEEDS = [
+  { name: "EPSS", v: "epss", S: "Epss", consts: { EPSS_TS: "t", EPSS_CVE_TAG: "c", EPSS_SCORE_TAG: "s", EPSS_PCT_TAG: "p" }, row: (cve) => ({ cve, epss: "0.9" }) },
+  { name: "CISA KEV", v: "kev7", S: "Kev7", consts: { KEV7_TS: "t", KEV7_CVE_TAG: "c", KEV7_VENDOR_TAG: "v", KEV7_PROD_TAG: "p", KEV7_DATE_TAG: "a", KEV7_DUE_TAG: "d" }, row: (cve) => ({ cveID: cve }) },
+  { name: "ENISA EUVD", v: "enisa", S: "Enisa", consts: { ENISA_TS: "t" }, row: (cve) => ({ cve_id: cve }) },
+];
+
+function lookup(feed, vulns) {
+  const { v, S } = feed;
+  const from = pageSrc.indexOf(`useEffect(()=>{\n    if(!natsClient?.queryData||${v}Busy.current)return;`);
+  const end = `},[natsClient,vulns,${v}Pass,feedRetry]);`;
+  const to = pageSrc.indexOf(end, from);
+  assert.ok(from > 0 && to > from, `${feed.name}'s lookup is found in pagesrc/repos/page.tsx`);
+  const effect = ts.transpileModule(pageSrc.slice(from, to + end.length), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+
+  const asks = []; // one per request: { ids, answer() }
+  const natsClient = { queryData: ({ query }) => new Promise((resolve) => asks.push({ ids: query.filter.value, answer: (ids = query.filter.value) => resolve({ rows: ids.map(feed.row) }) })) };
+  const state = { vulns, pass: 0, shown: {}, checked: false, unchecked: 0, feedRetry: 0, scheduled: 0, now: 0 };
+  const refs = { [`${v}Map`]: { current: {} }, [`${v}Queried`]: { current: new Set() }, [`${v}Busy`]: { current: false }, [`${v}Again`]: { current: false },
+    epssNoRow: { current: new Map() }, retry: { current: { schedule: () => { state.scheduled++; } } } };
+  let deps, cleanup;
+  const render = () => {
+    const scope = {
+      ...feed.consts, ...refs, Date: { now: () => state.now }, natsClient, vulns: state.vulns, feedRetry: state.feedRetry, [`${v}Pass`]: state.pass,
+      runFeedPass: lib.runFeedPass, feedAnswered: () => {}, feedFailed: () => {},
+      [`set${S}Lookup`]: (x) => { state.shown = x; }, [`set${S}Checked`]: (x) => { state.checked = x; if (!x) state.unchecked++; },
+      [`set${S}Pass`]: (f) => { state.pass = f(state.pass); queueMicrotask(render); },
+      useEffect: (fn, next) => {
+        if (deps && next.every((d, i) => Object.is(d, deps[i]))) return;
+        cleanup?.(); deps = next; cleanup = fn();
+      },
+    };
+    new Function(...Object.keys(scope), effect)(...Object.values(scope));
+  };
+  render();
+  return { asks, state, reload: (next) => { state.vulns = next; render(); }, minute: () => { state.now += 60_000; state.feedRetry++; render(); }, settle: () => new Promise((r) => setTimeout(r, 5)) };
+}
+const finding = (i, id = `GHSA-${i}`) => ({ vulnerability_id: id, cve_urls: `https://nvd.nist.gov/vuln/detail/CVE-2025-${1000 + i}` });
+const findings = Array.from({ length: 185 }, (_, i) => finding(i));
+
+for (const feed of FEEDS) {
+  test(`${feed.name}: findings reloaded while the lookup runs — every row is shown, then the feed is checked`, async () => {
+    const p = lookup(feed, findings);
+    assert.equal(p.asks.length, 1);
+    p.reload([...findings, finding(0, "GHSA-NEW")]); // the same CVEs, one more finding behind the first
+    p.asks[0].answer();
+    await p.settle();
+    assert.equal(p.asks.length, 1, "no CVE is asked twice");
+    assert.equal(Object.keys(p.state.shown).filter((k) => k.startsWith("CVE-")).length, 185);
+    assert.equal(p.state.checked, true);
+  });
+
+  test(`${feed.name}: a reload that brings a new CVE — the rows held are shown, not checked until the new one answered`, async () => {
+    const p = lookup(feed, findings);
+    p.reload([...findings, finding(500)]);
+    p.asks[0].answer();
+    await p.settle();
+    assert.equal(Object.keys(p.state.shown).filter((k) => k.startsWith("CVE-")).length, 185);
+    assert.equal(p.state.checked, false);
+    assert.deepEqual(p.asks[1].ids, ["CVE-2025-1500"]);
+    p.asks[1].answer();
+    await p.settle();
+    assert.equal(Object.keys(p.state.shown).filter((k) => k.startsWith("CVE-")).length, 186);
+    assert.equal(p.state.checked, true);
+  });
+
+  test(`${feed.name}: no reload — every row is shown and the feed is checked`, async () => {
+    const p = lookup(feed, findings);
+    p.asks[0].answer();
+    await p.settle();
+    assert.equal(Object.keys(p.state.shown).filter((k) => k.startsWith("CVE-")).length, 185);
+    assert.equal(p.state.checked, true);
+  });
+}
+
+const EPSS = FEEDS[0];
+const cves = (p) => Object.keys(p.state.shown).filter((k) => k.startsWith("CVE-")).length;
+
+test("EPSS: an answer without rows (the table is being filled) is asked again each minute until rows come", async () => {
+  const p = lookup(EPSS, findings);
+  for (let i = 0; i < 3; i++) {
+    p.asks[i].answer([]);
+    await p.settle();
+    assert.equal(p.asks.length, i + 1, "asked again only a minute later");
+    assert.equal(p.state.scheduled, i + 1);
+    assert.equal(p.state.checked, i > 0, "still being checked until asked a second time");
+    p.minute();
+    assert.equal(p.asks[i + 1].ids.length, 185);
+  }
+  p.asks[3].answer();
+  await p.settle();
+  assert.equal(cves(p), 185);
+  assert.equal(p.state.checked, true);
+  assert.equal(p.state.unchecked, 3, "before the first ask, after it, and at the first repeat: never again");
+  assert.equal(p.state.scheduled, 3, "nothing left to ask");
+});
+
+test("EPSS: a CVE missing from a part answer is asked again once, then left without a score", async () => {
+  const p = lookup(EPSS, findings);
+  p.asks[0].answer(p.asks[0].ids.slice(0, 100));
+  await p.settle();
+  assert.equal(cves(p), 100);
+  assert.equal(p.state.checked, false);
+  p.minute();
+  assert.deepEqual(p.asks[1].ids, p.asks[0].ids.slice(100));
+  p.asks[1].answer(p.asks[1].ids.slice(0, 84)); // one CVE EPSS does not score
+  await p.settle();
+  assert.equal(cves(p), 184);
+  assert.equal(p.state.checked, true);
+  assert.equal(p.state.scheduled, 1, "the CVE without a score is not asked a third time");
+  p.minute();
+  assert.equal(p.asks.length, 2);
+});
+
+test("EPSS: a reload just after a part answer does not use up the repeat", async () => {
+  const p = lookup(EPSS, findings);
+  p.asks[0].answer(p.asks[0].ids.slice(0, 100));
+  await p.settle();
+  p.state.now += 1_000;
+  p.reload([...findings]); // the same CVEs, still inside the fill
+  assert.equal(p.asks.length, 1, "nothing is due yet");
+  assert.equal(p.state.checked, false);
+  p.reload([...findings, finding(500)]);
+  assert.deepEqual(p.asks[1].ids, ["CVE-2025-1500"], "only the new CVE is asked");
+  p.asks[1].answer();
+  await p.settle();
+  assert.equal(p.state.checked, false);
+  p.minute();
+  assert.deepEqual(p.asks[2].ids, p.asks[0].ids.slice(100));
+  p.asks[2].answer();
+  await p.settle();
+  assert.equal(cves(p), 186);
+  assert.equal(p.state.checked, true);
+});
+
+test("EPSS: a retry that comes early waits its minute out", async () => {
+  const p = lookup(EPSS, findings);
+  p.asks[0].answer([]);
+  await p.settle();
+  p.state.now += 5_000; p.state.feedRetry++; // another feed's timer
+  p.reload([...findings]);
+  assert.equal(p.asks.length, 1);
+  assert.equal(p.state.scheduled, 2, "the timer is started again");
+  p.minute();
+  assert.equal(p.asks.length, 2);
+});
