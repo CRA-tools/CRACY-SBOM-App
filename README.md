@@ -36,8 +36,8 @@ curl -fsSL --proto '=https' https://raw.githubusercontent.com/CRA-tools/CRACY-SB
 ```
 
 Until the OTdots installer names a release version, the command needs one:
-end it with `| bash -s -- --tag 0.86.1-console-20261223`, the first OTdots version
-that imports the connector built on the machine.
+end it with `| bash -s -- --tag 0.87.0-dev-20261224`, the newest OTdots version; it
+imports the connector built on the machine.
 
 It runs the OTdots installer, [otdots/otdots-deploy](https://github.com/otdots/otdots-deploy),
 whose README lists what the machine needs (Linux on amd64 (x86_64), Docker Engine with its Compose plugin,
