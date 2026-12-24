@@ -5,11 +5,11 @@ The app's own code is LGPL-3.0-or-later (see `LICENSE`). It uses the npm package
 
 | Licence | Packages |
 |---|---|
-| MIT | 117 (among them React, MUI, Emotion, Zustand, axios, nats.ws, react-grid-layout) |
-| Apache-2.0 | 11 (among them ECharts, TypeScript helpers) |
+| MIT | 119 (among them React, MUI, Emotion, Zustand, axios, nats.ws, react-grid-layout) |
+| Apache-2.0 | 9 (among them ECharts, TypeScript helpers) |
 | BSD-3-Clause | 5 |
 | ISC | 3 |
-| 0BSD | 2 (tslib) |
+| 0BSD | 1 (tslib) |
 | LGPL-3.0-or-later | 2 (`@img/sharp-libvips-*`, used by Next.js image handling) |
 | CC-BY-4.0 | 1 (`caniuse-lite` data) |
 | Unlicense | 1 (`tweetnacl`) |

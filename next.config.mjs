@@ -57,10 +57,9 @@ const nextConfig = {
     trailingSlash: true,
     // next/image optimization needs a server; static hosting can't provide one.
     images: { unoptimized: true },
-    // Deploy parity with the edge dev container: dev doesn't block on type/lint
+    // Deploy parity with the edge dev container: dev doesn't block on type
     // errors, so a deploy of an app that runs fine in dev must not either.
     typescript: { ignoreBuildErrors: true },
-    eslint: { ignoreDuringBuilds: true },
   }),
   ...(ssr && {
     // Self-contained server build: .next/standalone/server.js + pruned
@@ -74,7 +73,6 @@ const nextConfig = {
     images: { unoptimized: true },
     // Same deploy parity rule as static export.
     typescript: { ignoreBuildErrors: true },
-    eslint: { ignoreDuringBuilds: true },
   }),
 };
 

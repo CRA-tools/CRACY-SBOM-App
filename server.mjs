@@ -109,8 +109,8 @@ try {
 // Under DATUM_BASE_PATH (the platform's datum-dev-<app> container) the browser
 // reaches NATS same-origin through nginx over https, so the /ws-nats proxy
 // below is DEAD CODE there — the ONLY reason this custom server exists. And the
-// custom server has a real cost: the programmatic `next()` API can only drive
-// the WEBPACK dev bundler, which holds every visited page's module graph inside
+// custom server has a real cost: it runs the WEBPACK dev bundler (`webpack: true`
+// below), which holds every visited page's module graph inside
 // the V8 heap and repeatedly heap-OOM'd the container (exit 134) during
 // recompile storms. The `next dev --turbopack` CLI bundles in native (Rust)
 // memory with incremental rebuilds — so in managed mode, exec it and get out of
@@ -130,7 +130,7 @@ if (process.env.DATUM_BASE_PATH) {
 } else {
 
 
-  const app = next({ dev: true, hostname, port });
+  const app = next({ dev: true, webpack: true, hostname, port });
   await app.prepare();
   // getUpgradeHandler() (and the request handler) must be obtained AFTER prepare().
   const handle = app.getRequestHandler();
