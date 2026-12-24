@@ -84,7 +84,7 @@ on the Connections page (below).
   latest status row with a `rows_commit`, and keeps those of the newest `scan_xuid` (above).
   This is the pattern ScanSource already uses for the meta row's counts.
 - **Live refresh.** The status table joins the page's subscription; a status update
-  schedules the same debounced reload as a meta update, and the 60 s poll fallback also
+  schedules the same debounced reload as a meta update, and the 10 s poll fallback also
   reads its newest row.
 - **The AI chip.** A card shows a teal **AI · N** chip (N = the `models` count) when its
   latest `ai-models` status has rows (`ok`, or `failed`/`skipped` with a `rows_commit`) and
@@ -108,26 +108,27 @@ on the Connections page (below).
   [SbomExport](SbomExport.md).
 - **Colours** come from the page's palette `C`; the AI chip uses a new `C.teal`.
 - **The scan's own row**. Beside the analysers'
-  rows the connector writes one row with `analyser` `scan` for every scan of a target: `failed`
+  rows the connector writes rows with `analyser` `scan` for every scan of a target: `scanning` when it
+  starts (connector 1.2.14, decision 6; its `words` are the scan time limit in seconds), then `failed`
   with `words` the reason (secrets replaced by `***`) as soon as the scan fails, or `ok` once the
   scan's rows are out, before the analysers run. Each has a fresh `scan_xuid`; a cancelled scan
-  writes none. It is not an analyser: an analyser's failure, its source fetch included, stays on
+  writes `cancelled`. It is not an analyser: an analyser's failure, its source fetch included, stays on
   that analyser's row and never makes the scan row `failed`. The page reads the `scan` rows in
-  their own query (`analyser = scan`, newest `_system_ts` first, up to 2,000; the analysers' query
+  their own query (`analyser = scan`, newest `_system_ts` first, up to 4,000 (two per scan since decision 6); the analysers' query
   of 5,000 takes `analyser != scan`, so the scan rows written every scan never push older analyser
   rows out) and keeps the newest per source, matched as Add Repo compares addresses: an address with a
   scheme (`https://`, `http://`, `git@`, `ssh://`) loosely (`normTarget`), anything else (an
   image's reference, a tag being case-sensitive) as written; the connector stamps `source_url`
-  as the target's address was typed, so both sides match. The 2,000-row window is an accepted
+  as the target's address was typed, so both sides match. The 4,000-row window is an accepted
   limit: a Run-Scan-only target whose one failed scan falls out of it behind newer rows of other
   targets loses its "Scan failed:" line until its next scan, as the analysers' 5,000-row window
   can drop an old analyser line. They never
   reach the analyser line, the tabs or AI Models. When it is `failed`, the target's row
   on Sources and Add Repo and its card read "Scan failed: <words>" ("no reason given" when empty);
   a later `ok` clears it. A waiting Run Scan notes the newest `scan_xuid` when pressed and ends at
-  the first `scan` row with another one, failed or ok, or at a newer metadata row. A cancelled
-  scan writes no row, so that wait ends at the scan that replaces it, at a newer metadata row,
-  on a reload, or after the connection's scan time limit and a minute with T1902's no-result
+  the first ended `scan` row (failed or ok, never `scanning`) with another one, or at a newer metadata row. A cancelled
+  scan writes only `cancelled`, so that wait ends at the scan that replaces it, at a newer metadata row,
+  or after the connection's scan time limit and a minute with the no-result
   words (decision 4).
 
 ## Relationships

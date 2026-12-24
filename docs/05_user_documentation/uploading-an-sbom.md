@@ -10,7 +10,8 @@ upload was used up, press **Save** again: the file is sent again. When Save gets
 looks for the saved SBOM; when it cannot find it, it asks you to reload Sources before saving again. Cancel during Save stops
 it before the save is sent, if it can; a save already sent still goes through, and the SBOM then appears. The SBOM scans connection then
 scans the file like a repository: its card reads "not matched yet" until the first scan's rows
-arrive, then "scanned" with the time, and the Dashboard and Vulnerabilities count it as a source
+arrive, then "scanned" with the date and time, and the card shows the same counts as a repository's (exploited,
+packages · rels · vulns, vulnerabilities by severity, package types; click it for the SBOM tree), and the Dashboard and Vulnerabilities count it as a source
 under its file name. **Run scan** scans it again: the card reads "Scanning…" until that scan ends.
 Saving it starts a scan of it (the save restarts the connection, which scans at once a target that has not yet scanned well).
 When a scan of it fails (a file that is not an SBOM, for instance), the card reads "Scan failed:" and

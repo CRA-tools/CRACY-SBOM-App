@@ -1,0 +1,91 @@
+{
+  "container": {
+    "xuid": "t83dea4c86b8d456186b83bad2240e02b",
+    "name": "Grype database",
+    "tag_type": "folder_tablespace_tag",
+    "data_type": "",
+    "tablespace_type": "events",
+    "parent_xuid": "td5a0765520cd472796bf5a043b905676",
+    "path": "/apps/CRACY SBOM/sbom/Grype database",
+    "historization": true,
+    "pos": 5,
+    "attributes": [
+      {
+        "key": "poolingInterval",
+        "value": "500"
+      },
+      {
+        "key": "tablespace_type",
+        "value": "wide",
+        "pos": 1
+      }
+    ],
+    "is_created": false,
+    "created_at": "2026-12-24T14:30:00Z",
+    "modified_at": "2026-12-24T14:30:00Z",
+    "edge_xuid": "coreedge-xuid",
+    "owner_app_folder": {
+      "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+      "name": "",
+      "tag_type": "",
+      "data_type": "",
+      "parent_xuid": "",
+      "historization": false,
+      "is_created": false
+    }
+  },
+  "tags": [
+    {
+      "xuid": "tab3294c22d9940909b60c851facb287c",
+      "name": "status",
+      "description": "The vulnerability database's status as SBOM scans reports it: JSON text with built (when it was built), rows (its record count) and reason (why either is not known)",
+      "tag_type": "connection_tag",
+      "data_type": "String",
+      "alias": "status",
+      "tablespace_xuid": "t83dea4c86b8d456186b83bad2240e02b",
+      "parent_xuid": "t83dea4c86b8d456186b83bad2240e02b",
+      "path": "/apps/CRACY SBOM/sbom/Grype database/status",
+      "historization": true,
+      "is_created": false,
+      "created_at": "2026-12-24T14:30:00Z",
+      "modified_at": "2026-12-24T14:30:00Z",
+      "edge_xuid": "coreedge-xuid",
+      "owner_app_folder": {
+        "xuid": "t283bbcbd8c9c55d68dab8d9d103d746c",
+        "name": "",
+        "tag_type": "",
+        "data_type": "",
+        "parent_xuid": "",
+        "historization": false,
+        "is_created": false
+      },
+      "inbound_refs": [
+        {
+          "xuid": "2b61dd122ef720ecad0bbdfd0dbfaec22b419d97",
+          "addr_xuid": "2b61dd122ef720ecad0bbdfd0dbfaec22b419d97",
+          "source_type": "custom",
+          "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+          "connection_node": {
+            "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+            "name": "SBOM scans",
+            "description": "",
+            "node_type": "",
+            "source_type": "custom",
+            "registered_at": 0,
+            "started_at": 0,
+            "status": "",
+            "last_active_at": 0,
+            "uptime": 0,
+            "edge_xuid": "coreedge-xuid",
+            "edge_name": "",
+            "steps_completed": 0,
+            "start_step": 0,
+            "connection_status": ""
+          },
+          "custom_address": "{\"name\":\"vulnerability-database\"}",
+          "poll_interval_ms": 86400000
+        }
+      ]
+    }
+  ]
+}

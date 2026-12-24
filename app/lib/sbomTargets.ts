@@ -395,11 +395,11 @@ export class AddSbomFlow {
   private gen = 0;        // a Cancel or a new file starts a new one; older work only cleans up
   private saveGen = -1;   // the gen whose Save is in flight
   private cur = "";       // the form's finished upload (a part-way one is uploadFile's, T1919)
-  /** onSaved(late): a Save made the SBOM; late when a Cancel (or a new file) came after it was
+  /** onSaved(late, id): a Save made the SBOM; late when a Cancel (or a new file) came after it was
    *  sent, so the form already moved on: Sources still reloads, Add SBOM's page stays (T2020).
    *  A late Save sets state.late only while the form holds no file, so its notice never sits
    *  above an upload; the next file or Cancel clears it (T2036). */
-  constructor(private nc: SourceClient, private onChange: (s: AddSbomState) => void, private onSaved: (late: boolean) => void) {}
+  constructor(private nc: SourceClient, private onChange: (s: AddSbomState) => void, private onSaved: (late: boolean, id: string) => void) {}
 
   private set(p: Partial<AddSbomState>) { this.state = { ...this.state, ...p }; this.onChange(this.state); }
   private drop() {
@@ -443,11 +443,11 @@ export class AddSbomFlow {
     this.saveGen = g;
     this.set({ saving: true, err: "", ...(upload ? {} : { sent: 0 }) });
     try {
-      await saveSbom(this.nc, file, upload, this.part(g), () => g !== this.gen);
+      const saved = await saveSbom(this.nc, file, upload, this.part(g), () => g !== this.gen);
       const late = g !== this.gen;
       if (!late) { this.cur = ""; this.cancel(); }
       else if (!this.state.file) this.set({ late: LATE_SAVED });
-      this.onSaved(late);
+      this.onSaved(late, String(saved?.id ?? ""));
     } catch (e) {
       const kept = e instanceof SaveError ? e.upload : "";
       if (g !== this.gen) { giveBack(this.nc, kept); return; }
@@ -738,18 +738,18 @@ export function handAddedSbomSourcesFor(nc: SourceClient, verbsOf: (ts: string) 
 }
 
 /** The page's query of Analyser status (T1937, T2036): the connector's `scan` rows (scan true,
- *  analyser = scanRow, newest 2,000) or every other row (newest 5,000), newest first by
+ *  analyser = scanRow, newest 4,000: two a scan since connector 1.2.14) or every other row (newest 5,000), newest first by
  *  `_system_ts`, as newestSbomScans and the analysers' newest-row rule need. */
 export function analyserRowsQuery(scanRow: string, scan: boolean) {
   return {
     filter: { op: scan ? "=" : "!=", field: "analyser", value: scanRow },
     order_by: [{ target: { field: "_system_ts" }, direction: "DESC" }],
-    limit: scan ? 2000 : 5000,
+    limit: scan ? 4000 : 5000,
   };
 }
 
-/** An uploaded SBOM card's failure line (T1937): "Scan failed: <words>" while its newest `scan`
- *  row is `failed`, else "". */
+/** An uploaded SBOM card's failure line: "Scan failed: <words>" while its newest `ok` or
+ *  `failed` `scan` row is `failed`, else "". */
 export function sbomScanFailure(row?: { status?: string; words?: string } | null): string {
   return row?.status === "failed" ? `Scan failed: ${row.words || "no reason given"}` : "";
 }
@@ -766,8 +766,122 @@ export function newestSbomScans<R extends { source_url: string }>(rows: R[]): Re
   return out;
 }
 
-/** Whether an uploaded SBOM's waiting Run scan has ended (T1937): a `scan` row with another
- *  scan_xuid than the one seen when it was pressed, or a match newer than the one seen then. */
-export function sbomScanEnded(wait: { sx: string; at: string }, scanXuid: string, lastAt: string): boolean {
-  return (!!scanXuid && scanXuid !== wait.sx) || (!!lastAt && lastAt > wait.at);
+// ── A running scan (decision 0006) ───────────────
+/** A row's `_system_ts` in milliseconds, 0 when it has none: a number (s, ms, µs or ns), or a
+ *  time, read as UTC when it names no zone. */
+export function rowTime(v: unknown): number {
+  const s = String(v ?? "").trim();
+  if (!s) return 0;
+  if (/^\d+(\.\d+)?$/.test(s)) { let n = Number(s); if (n < 1e11) n *= 1000; while (n >= 1e14) n /= 1000; return n; }
+  const iso = s.replace(" ", "T");
+  return Date.parse(/(Z|[+-]\d\d:?\d\d)$/i.test(iso) ? iso : iso + "Z") || 0;
 }
+
+/** A `scan` row that tells a scan's result: `scanning` and `cancelled` tell none, so neither
+ *  ends a wait nor clears an earlier failure. */
+export function isOutcome(status: string): boolean { return status === "ok" || status === "failed"; }
+
+/** Whether a source's newest `scan` row says a scan runs: `scanning`, and younger than the scan
+ *  time limit its `words` carry (in seconds) and a minute. */
+export function scanRunning(row: { status: string; words: string; at: number } | undefined, now: number): boolean {
+  return row?.status === "scanning" && now - row.at < noResultAfterMs(Number(row.words) || 0);
+}
+
+/** What this tab started for a source: its newest outcome's scan_xuid and Metadata time then, and
+ *  when the wait gives up. */
+export type StartedScan = { sx: string; at: number; until: number };
+const STARTED_KEY = "sbom-started-scans";
+export function startedScans(store: Store, now: number): Record<string, StartedScan> {
+  let all: Record<string, StartedScan> = {};
+  try { all = JSON.parse(store?.getItem(STARTED_KEY) || "{}") || {}; } catch { /* unreadable: none */ }
+  return Object.fromEntries(Object.entries(all).filter(([, s]) => s && s.until > now));
+}
+export function rememberStart(store: Store, key: string, s: StartedScan, now: number): void {
+  try { store?.setItem(STARTED_KEY, JSON.stringify({ ...startedScans(store, now), [key]: s })); } catch { /* no storage: the connector's row alone */ }
+}
+/** Ended by an outcome with another scan_xuid, or a newer Metadata row; never by `scanning` or `cancelled`. */
+export function startEnded(s: StartedScan, outcomeSx: string, metaAt: number): boolean {
+  return (!!outcomeSx && outcomeSx !== s.sx) || metaAt > s.at;
+}
+
+/** The keys of the sources that read "Scanning…": a running row, a start of this tab not ended yet,
+ *  or a result whose rows are still being read (`settling`). */
+export function scanningKeys(o: { runs: Record<string, { status: string; words: string; at: number }>; outcomes: Record<string, { scan_xuid: string }>;
+  metaAt: Record<string, number>; started: Record<string, StartedScan>; settling: Iterable<string>; now: number }): Set<string> {
+  const keys = new Set<string>(o.settling);
+  for (const [k, row] of Object.entries(o.runs)) if (scanRunning(row, o.now)) keys.add(k);
+  for (const [k, s] of Object.entries(o.started)) if (s.until > o.now && !startEnded(s, o.outcomes[k]?.scan_xuid || "", o.metaAt[k] || 0)) keys.add(k);
+  return keys;
+}
+
+/** The tables of one scan are stored apart, in any order, within about a second: a source not whole
+ *  is read again every `gapMs`, for `forMs` at most; after an `ok` row it is read `okMs` later. */
+export const SETTLE = { gapMs: 3000, forMs: 15000, okMs: 1300, youngMs: 60000 };
+
+/** Whether a source's read holds the whole scan its Metadata row names: each table has the row's
+ *  total (a total the row does not carry asks nothing), all sent after the Metadata row before it. */
+export function wholeRead(parts: { total: unknown; rows: { _system_ts?: unknown }[] }[], prevAt: number): boolean {
+  return parts.every((p) => {
+    const n = parseInt(String(p.total ?? ""), 10) || 0;
+    return p.rows.length >= n && p.rows.slice(0, n).every((r) => { const at = rowTime(r?._system_ts); return !at || at > prevAt; });
+  });
+}
+
+/** What the pages show of a source's read: the `new` one when it is whole, its Metadata row is
+ *  neither young nor seen to arrive, or the time to wait is over; else the `last` one shown, or `none` yet. */
+export function readShown(o: { whole: boolean; fresh: boolean; waitedMs: number; last: boolean }): "new" | "last" | "none" {
+  if (o.whole || !o.fresh || o.waitedMs >= SETTLE.forMs) return "new";
+  return o.last ? "last" : "none";
+}
+
+/** Whether a new scan's rows, whole or not, wait for its row on Sources, so that both change in one step:
+ *  its Metadata row is in while its scan row still says it runs (`runAt`, that row's time; 0: none runs),
+ *  or its `ok` row is in and the read after it (`okRead`) has not ended. Never past `forMs`. */
+export function heldForRow(o: { runAt: number; awaited: boolean; fresh: boolean; metaAt: number; waitedMs: number }): boolean {
+  return o.waitedMs < SETTLE.forMs && ((o.awaited && o.fresh) || (o.runAt > 0 && o.metaAt > o.runAt));
+}
+
+/** Whether a new `ok` row keeps "Scanning…" until the sources were read after it: not when the page has
+ *  just opened on an older one, nor when that scan's rows are already shown (`startAt`: its `scanning` row's time). */
+export function okAwaits(o: { opened: boolean; okAt: number; startAt: number; shownAt: number; now: number }): boolean {
+  return (!o.opened || o.now - o.okAt < SETTLE.youngMs) && !(o.shownAt > o.startAt);
+}
+
+/** Whether that wait has ended: a read begun `okMs` after the `ok` row was seen (`since`) has a Metadata row
+ *  of the source; with none, or no such read, after `forMs`. */
+export function okRead(o: { since: number; began: number; meta: boolean; now: number }): boolean {
+  return (o.meta && o.began >= o.since + SETTLE.okMs - 50) || o.now - o.since >= SETTLE.forMs;
+}
+
+/** A source card's line on exploited vulnerabilities: `count` whenever some are listed, `clear` ("none
+ *  known-exploited") only over a whole, matched scan, `wait` while CISA KEV or ENISA EUVD has not answered
+ *  and one of the two would show (R-108), else none. */
+export function cardExploited(o: { loaded: boolean; partial: boolean; wait: boolean; listed: number; cves: number; unmatched: boolean }): "wait" | "count" | "clear" | "" {
+  if (!o.loaded) return "";
+  if (o.wait && o.cves > 0 && (o.listed > 0 || !o.unmatched)) return "wait";
+  if (o.listed > 0) return "count";
+  return o.unmatched || o.partial ? "" : "clear";
+}
+
+/** Whether a source shows no severity badges (its card a dash, its page none): a scan with rows missing
+ *  (`partial`) and no vulnerability row read would read "clean". */
+export const cardNoClean = (partial: boolean, vulnRows: number): boolean => partial && vulnRows === 0;
+
+/** A source page's line above its tabs, whatever is filtered, while its scan has rows missing. */
+export const ROWS_MISSING = "Some rows of this scan did not arrive. Run the scan again.";
+
+/** A source page's Packages, Relationships or Vulns number: the rows read; over a scan with rows missing the
+ *  scan's own total (its Metadata row, as its card shows) when that is more, and a dash in place of 0. */
+export function sourceTotal(partial: boolean, rows: number, metaTotal?: string): string {
+  const n = partial ? Math.max(rows, Number(metaTotal) || 0) : rows;
+  return partial && n === 0 ? "—" : String(n);
+}
+
+/** A source page's words over an empty Vulnerabilities tab: why it was not matched, that rows are missing
+ *  (`partial`), or that the whole scan found none. */
+export const noVulnsWords = (notMatched: string, partial: boolean): string =>
+  notMatched || (partial ? ROWS_MISSING : "No vulnerabilities found in this scan.");
+
+/** A source page's KEV/ENISA number: "…" while the lists are awaited, a dash for 0 over a scan with rows missing. */
+export const exploitedTile = (o: { wait: boolean; partial: boolean; count: number }): string =>
+  o.wait ? "…" : o.partial && o.count === 0 ? "—" : String(o.count);

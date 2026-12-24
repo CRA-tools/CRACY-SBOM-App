@@ -46,7 +46,7 @@ were not known when this map was written, so they are not linked here.
 |---|---|---|---|
 | Dashboard | `:683` `DashboardPage` | R-204 | BUILT — DV-04 |
 | Products | `:1127` `ProductsPage` | R-201 – R-203 | BUILT _(no test)_ |
-| Sources (repo list, repo detail, manual packages) | `RepoList`, `RepoDetail` | R-005 – R-008, R-010, R-014, R-016 | BUILT — DV-05, DV-06; analyser chip and tabs _(no test)_ |
+| Sources (repo list, repo detail, manual packages) | `RepoList`, `SourceCard` (one card for a repository and a scanned uploaded SBOM), `RepoDetail` | R-005 – R-008, R-010, R-014, R-016 | BUILT — DV-05, DV-06; analyser chip and tabs _(no test)_ |
 | AI Models | `:1259` `AiModelsPage`; analyser rows read by `loadAnalysers` | R-013, R-015 | BUILT _(no test)_ |
 | Add Repo | back (decision 4): adds a target to SBOM scans through the app; Run Scan and Remove per target on Sources | R-001, R-002, R-017 | BUILT |
 | Add SBOM | `app/lib/sbomTargets.ts`; `AddSbom`, `SbomTargets`, `AddSbomPage` in `pagesrc/repos/page.tsx`: an `sbom` stream target of SBOM scans | R-009, R-010 | BUILT —; the page SBP1 |

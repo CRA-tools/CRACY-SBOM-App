@@ -19,7 +19,8 @@ by the repository's URL.
      never shown again and never written to the app's files.
    - for an image instead: **Image reference** — e.g. `alpine:3.20` (Docker Hub) or
      `ghcr.io/owner/image:tag`; **Registry user name** and **Registry password or token**
-     (both optional, for a private image; the password is kept like a token).
+     (both optional, for a private image; the password is kept like a token). Write a private Docker Hub
+     image without `docker.io/` in front, or its sign-in is not used.
    - **Schedule** — **Run Scan only**, **Daily** or **Weekly**.
    - **Analyses** (optional, repositories only — they read the source code): **AIBoMGen** (which AI models the code uses, looked up on Hugging
      Face, and their findings), **SBOM-Augmentor** (which Python packages the code really
@@ -30,14 +31,13 @@ by the repository's URL.
    the save in its own words: apply or discard them first.
 4. The connection starts the first scan as soon as the repository or image is added, whatever its
    schedule: there is nothing to press. On **Sources**, **Added repositories and images**, its row
-   reads "Not scanned yet" until that scan ends, then "Last scan" with its time (or "Scan failed:"
+   reads "Scanning…" until that scan ends (**Run Scan** is off meanwhile), then "Last scan" with its time (or "Scan failed:"
    with its reason, step 5; a failed scan is tried again about every hour while the connection
    runs, and one with no good scan yet also when the connection next restarts). The
    schedule (**Daily** or **Weekly**) counts from the last scan that succeeded; **Run Scan only**
    scans it again only when you click **Run Scan**. Sources' line "No repository or image scanned
    yet. Each one is scanned as it is added; its row shows the result." shows
-   while that first scan runs (and stays when it failed): you need not press anything, and pressing
-   **Run Scan** while it runs cancels that scan and starts it again. To scan it again now, click **Run Scan** on the panel that follows the
+   while that first scan runs (and stays when it failed): you need not press anything. To scan it again after that, click **Run Scan** on the panel that follows the
    add (or on its row on **Sources**) and confirm.
 5. When the scan finishes the row shows its last scan, and the repository gets a card on
    **Sources** with its package count, relationships and vulnerabilities by severity. Click the
@@ -114,8 +114,12 @@ skipped analyser is named under the card with its reason, and a failed scan read
 are on the **AI Models** page.
 
 Things to know:
-- The page refreshes when a scan *finishes*, not while it runs, and at most every
-  15 seconds.
+- The page shows "Scanning…" while a scan runs, whoever started it, and shows its numbers only
+  when all of them are in; until then a source scanned before keeps its last numbers. A second Run Scan
+  during a scan is refused.
+- When not all rows of a scan arrived, its card shows what there is, its page says so, and neither says
+  "none known-exploited" or "clean". Run the scan again. The Dashboard does not show this yet: check the
+  source's card.
 - **A scan that runs before the edge has its vulnerability database** reads "not matched",
   never 0 vulnerabilities, and is matched again when the database arrives (connector 1.2.2).
 - **A scan that fails says why**: its row under

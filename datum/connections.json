@@ -96,7 +96,7 @@
     "create_in": "customers",
     "raw": {
       "custom_connector_id": "otdots.sbom",
-      "custom_connector_version": "1.2.13",
+      "custom_connector_version": "1.2.14",
       "custom_settings_json": "{}",
       "custom_streams_json": "[]",
       "description": "Scans repositories and images for their packages and vulnerabilities (otdots.sbom).",

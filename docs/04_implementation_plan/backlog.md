@@ -7,7 +7,7 @@ updated: 2026-12-17
 ## Built
 - Datum format 3 — `PLAN-platform-datum-v3-migration.md` (2026-09-30).
 - Org-aware platform, phase 1 (code): platform files refreshed; the repos page reaches the
-  Syft and Grype connections through the app (decision 0001); a 60 s poll backs up the live
+  Syft and Grype connections through the app (decision 0001); a 10 s poll (decision 0006) backs up the live
   signal — `PLAN-org-platform-migration.md` (2026-10-04).
 - Scan analysers (AI models, Python usage, Ansible) on a GitHub source (main, before decision 2; since T1813 the
   target's boxes on the SBOM scans connection) — the Add Repo boxes,
@@ -36,8 +36,17 @@ updated: 2026-12-17
   `rows_of`): the target, its scanned rows, then its hand-added packages (answer A), for someone
   holding both the connection right and the delete grant; a "no longer scanned"
   entry's Remove clears its rows and its hand-added packages — R-017.
+- Uploaded SBOMs on Sources: a scanned SBOM's card is a repository's card again (`SourceCard`: the
+  exploited line, packages · rels · vulns, VULNERABILITIES, PACKAGE TYPES, View SBOM tree), with its
+  own "scanned <local time>" (was a raw epoch), Run scan and Remove under it — R-005,
+  `UploadedSbom.md` (2026-12-22). Type-checked; not yet seen in a browser.
+- A running scan is known to every page: Sources reads "Scanning…" with Run Scan disabled however the scan
+  started, and changes to the result by itself; a scan's counts show only once all its rows are in
+  — R-002, decision 0006, connector 1.2.14 (2026-12-24).
 
 ## Planned
+- The Dashboard and the other pages say "some rows of a scan are missing" too, in place of "clean" or "none
+  known-exploited", as a source's own card and page do (R-005, decision 0006 point 6).
 - Look at the CI workflow labels in the browser on insighioNode (R-112's acceptance) and add an
   e2e case for them.
 - An e2e test for the analyser chip, tabs, AI Models page and CycloneDX 1.6 export.

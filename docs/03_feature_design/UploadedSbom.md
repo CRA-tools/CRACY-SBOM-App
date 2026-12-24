@@ -57,7 +57,7 @@ updated: 2026-12-17
 > Analyser status when an SBOM target's scan fails (a file Syft cannot read as an SBOM, Grype failing
 > on it, the time limit), stamped `sbom:<id>/<file>`, and an `ok` one when it ends well. The card reads
 > the newest `scan` row whose `source_url` names its id (`newestSbomScans`, `app/lib/sbomTargets.ts`;
-> any file name, newest by `_system_ts`, within the page's newest 2,000 `scan` rows as for a repository —
+> any file name, newest by `_system_ts`, within the page's newest 4,000 `scan` rows as for a repository —
 > the query is `analyserRowsQuery`, and the card's words `sbomScanFailure`, both in that file since T2036, so a
 > unit test checks the order and the words instead of the page's source text; no behaviour changes;
 > accepted in T1937 on 2026-12-17, as for repositories: past them an old failure drops out): while it is `failed` the card reads "Scan failed: <words>"
@@ -66,9 +66,10 @@ updated: 2026-12-17
 > 1.2.6; platform CC-108 "A save starts a scan" and "After a restart"), so a file that is not an SBOM fails with no Run scan pressed. **Run scan**
 > notes that row's `scan_xuid` and the card's last match time, reads "Scanning…" in place of the
 > failure (Run scan disabled)
-> and ends at a `scan` row with another `scan_xuid` or a newer metadata row; a forwarded request that
-> times out counts as started. A cancelled scan writes no row: its "Scanning…" stays until the scan
-> that replaced it ends or Sources is opened again. The list is unchanged, so a member who may not change
+> and ends at an `ok` or `failed` `scan` row with another `scan_xuid` or a newer metadata row; a scan
+> started any other way reads the same while it runs (decision 6); a forwarded request that
+> times out counts as started. A cancelled scan writes only `cancelled`: a pressed Run scan's "Scanning…" stays
+> until the scan that replaced it ends, or the time limit (decision 6). The list is unchanged, so a member who may not change
 > SBOM scans does not see an upload that never matched.
 > The words are the connector's; an
 > SBOM target has no secret field, and the words name no path of the edge (connector 1.2.4 and later,
@@ -241,6 +242,14 @@ updated: 2026-12-17
   `REMOVE_ROLES` naming both rights and those tables (from `REMOVE_TABLES`, the list `mayRemove`
   checks), as Added repositories and images does.
 - A finding's source type is `upload` when its `source_url` starts with `sbom:` (`srcOf`).
+- **A scanned SBOM's card is a repository's card** (R-005, 2026-12-22; before, the card held
+  only a name and a date). Once the target has scan rows, its card under Uploaded SBOMs is drawn by
+  the same `SourceCard` as a repository's: the exploited line, packages · rels · vulns, the
+  VULNERABILITIES and PACKAGE TYPES boxes and View SBOM tree, with a document icon and `SBOM` in place
+  of the GitHub mark and the URL type. Under it come the SBOM's own lines: "scanned <local time>"
+  (`scan_at` read as seconds or milliseconds, as the Add Repo list reads it; it was printed raw), the
+  Scanning… or Scan failed words, the removed-target words, and Run scan and Remove, whose clicks do
+  not open the detail view. A target with no scan rows yet keeps the short card ("not matched yet").
 
 ## Relationships
 

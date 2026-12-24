@@ -90,6 +90,16 @@ gone (CUSTOM-D24); the install's import policy decides which packages may be imp
   `datum/connectors.json` and the SBOM scans connection's `custom_connector_version` change, with 1.2.1's
   upgrade order (below). Proof: SB1–SB4, SB9, SB12, SB13 and SB15 and the journey's J2,
   filmed on 1.2.13.
+  Amended 2026-12-24 (decision 6; R-116): the pin moves to 1.2.14, to be released by the tag `v1.2.14`
+  before the app that names it. It is 1.2.13 plus two changes. (1) A running scan: a `scanning` row when a scan
+  starts, and a second Run Scan refused while one runs. On 1.2.13 "Scanning…" would show only in the tab that
+  started the scan. (2) The vulnerability database's
+  date and record count: `connector.json` adds one `value` address, and for it the capability `poll` with
+  `limits.min_poll_ms` 3600000. `git diff v1.2.13 v1.2.14 -- connector.json` shows only these and the version line:
+  no output, column or binding of the scans changes. In the app, `datum/connectors.json` and the SBOM scans connection's
+  `custom_connector_version` change, with 1.2.1's upgrade order (below), and `datum/` gains the TableSpace
+  `sbom/Grype database` bound to the new address. Design: decision 6, and ThreatIntelFeed.md, "The Grype row of the
+  Feeds page".
   Amended 2026-12-17: the app names 1.2.6, released by the tag `v1.2.6`
   of `otdots/sbom-connector` (`99afb17` on `release/1.2.1`; assets
   `otdots.sbom-1.2.6-linux-amd64.otconn` and `-arm64.otconn`). It carries 1.2.5 below plus platform

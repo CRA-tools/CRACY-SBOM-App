@@ -2,13 +2,13 @@
 // CISA 5 table + expanded Threat Intel Coverage panel
 // EPSS now wired to the real "epss snapshot" table (full daily dump) — queried by CVE, not bulk-fetched.
 
-import { useState, useEffect, useRef, useMemo, useCallback, Fragment } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback, useContext, createContext, Fragment } from "react";
 import { useCanManageConnections } from "@/app/(main)/app/components/dataRequest";
 import { entityVerbs, useAppAccessInfo } from "@/app/lib/appAccess";
 import { readAllByKey, readRowByKey } from "@/app/lib/recordPages";
-import { addRepoNotice, sourcesNoScansLine, limitLabel, listTargets, mayRemove, REMOVE_ROLES, showRemoveRoles, newestSbomScans, noResultAfterMs, analyserRowsQuery, sbomScanFailure, readTargets, removeThenRead, newestRead, readUntilGone, sourcesShown, removing, REMOVE_RELOAD_MS, removeRepoRow, removeGoneSaid, addSbomNotice, ADD_SBOM_ROLES, handAddedSources, handAddedSbomSourcesFor, goneSources, beneath, alsoGoes, shortUrl, runScan, saveIfNew, addRepoSave, sbomScanEnded, sbomSource, uploadedSbomIds, SBOM_ACCEPT, AddSbomFlow, storedForms, formsFilter, type AddSbomState, type RemoveWith, type Target } from "@/app/lib/sbomTargets";
+import { addRepoNotice, sourcesNoScansLine, limitLabel, mayRemove, REMOVE_ROLES, showRemoveRoles, newestSbomScans, noResultAfterMs, analyserRowsQuery, sbomScanFailure, readTargets, removeThenRead, newestRead, readUntilGone, sourcesShown, heldForRow, cardExploited, cardNoClean, exploitedTile, noVulnsWords, ROWS_MISSING, sourceTotal, okAwaits, okRead, scanRunning, removing, REMOVE_RELOAD_MS, removeRepoRow, removeGoneSaid, addSbomNotice, ADD_SBOM_ROLES, handAddedSources, handAddedSbomSourcesFor, goneSources, beneath, alsoGoes, shortUrl, runScan, saveIfNew, addRepoSave, sbomSource, rowTime, isOutcome, startedScans, rememberStart, scanningKeys, SETTLE, wholeRead, readShown, uploadedSbomIds, SBOM_ACCEPT, AddSbomFlow, storedForms, formsFilter, type AddSbomState, type RemoveWith, type Target } from "@/app/lib/sbomTargets";
 import { notMatchedWords, tileWords, vulnCoverage } from "@/app/lib/vulnCoverage";
-import { allClearHold, cvesFrom, dashboardFeedLoading, exploitedCves, listedRow, rowsByCve, sourceCsvLine, SOURCE_CSV_HEADER, threatIntelEmpty, topEpssRow, vulnsCsvLine, VULNS_CSV_HEADER, exploitedWait, feedChecked, feedRetry as makeFeedRetry, manualCves, manualFeedRead, manualFeedState, newestRowState, remediationCounts, runFeedPass, worklistLookup, worklistOrder, worklistRow, type FeedRetry, type ManualFeed } from "@/app/lib/feedStatus";
+import { allClearHold, cvesFrom, dashboardFeedLoading, exploitedCves, listedRow, rowsByCve, sourceCsvLine, SOURCE_CSV_HEADER, threatIntelEmpty, topEpssRow, vulnsCsvLine, VULNS_CSV_HEADER, exploitedWait, feedChecked, grypeDbStatus, GRYPE_DB_FRESH_H, type GrypeDb, feedRetry as makeFeedRetry, manualCves, manualFeedRead, manualFeedState, newestRowState, remediationCounts, runFeedPass, worklistLookup, worklistOrder, worklistRow, type FeedRetry, type ManualFeed } from "@/app/lib/feedStatus";
 import { homeSection, NAV_ITEMS, type NavPage } from "@/app/lib/homeSections";
 
 const C = {
@@ -58,6 +58,8 @@ const ENISA_TAG: Record<string,string> = {
 };
 
 // ── EPSS (table "epss snapshot" — full daily dump; queried per-CVE, never bulk-fetched) ──
+// "Grype database" (sbom): the vulnerability database's status, reported by SBOM scans (R-116).
+const GRYPE_DB_TS="t83dea4c86b8d456186b83bad2240e02b",GRYPE_DB_STATUS_TAG="tab3294c22d9940909b60c851facb287c";
 const EPSS_TS       = "t86a65839c58c4a5192dfb52eba20c0e3";
 const EPSS_CVE_TAG  = "t4ba4da24366545e6b2a8add653b12962"; // column "cve"
 const EPSS_SCORE_TAG= "t65292f2d51ef454fbf67267518efc931"; // column "epss"
@@ -124,7 +126,7 @@ const ANSIBLE_FINDING_TAG=tagMap({tb599e71b64ee530390c7335397688430:"scan_xuid",
 // The analyser name of the connector's scan row on Analyser status (T1906).
 const SCAN_ROW="scan";
 // Every analyser row carries `scan`: its target's name, the key the rest of the page uses for a source.
-type AnStatus = { scan:string;scan_xuid:string;source_url:string;analyser:string;status:string;words:string;commit:string;rows_commit:string;rows_at:number;models:number;findings:number;packages:number };
+type AnStatus = { scan:string;scan_xuid:string;source_url:string;analyser:string;status:string;words:string;commit:string;rows_commit:string;rows_at:number;models:number;findings:number;packages:number;at:number };
 type AiModel = { scan:string;scan_xuid:string;source_url:string;model_id:string;name:string;revision:string;licence:string;task:string;datasets:string[];completeness:number;missing:string[];found_in:string[];ai_bom:any };
 type AnFinding = { scan:string;scan_xuid:string;source_url:string;kind:string;id:string;severity:string;subject:string;location:string;title:string;detail:string;scanner:string;link:string };
 type PyUsage = { scan:string;scan_xuid:string;source_url:string;package_id:string;name:string;version:string;usage:string;words:string };
@@ -144,7 +146,7 @@ const anHasRows=(st?:AnStatus):st is AnStatus=>!!st&&(st.status==="ok"||((st.sta
 type Row = Record<string,string>;
 type PkgRow  = Row & { pkg_id?:string;name?:string;version?:string;type?:string;language?:string;licenses?:string;location?:string;source_url?:string };
 type RelRow  = Row & { from_pkg_id?:string;to_pkg_id?:string;rel_type?:string;source_url?:string };
-type MetaRow = Row & { source_url?:string;url_type?:string;scan_at?:string;total_packages?:string;total_rels?:string;total_vulns?:string;vuln_status?:string;stored_urls?:string };
+type MetaRow = Row & { source_url?:string;url_type?:string;scan_at?:string;total_packages?:string;total_rels?:string;total_vulns?:string;vuln_status?:string;stored_urls?:string;partial?:string };
 // stored_urls: the forms the Metadata rows of a source were written in, one a line (R-017, T2043).
 const addForms=(a:string|undefined,...more:string[])=>[...new Set([...(a?a.split("\n"):[]),...more])].filter(Boolean).join("\n");
 type VulnRow = Row & { pkg_id?:string;vulnerability_id?:string;cve?:string;severity?:string;score?:string;fixed_version?:string;description?:string;cve_urls?:string;source_url?:string };
@@ -299,7 +301,7 @@ function typeColor(t:string){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCo
 // ── Live data hook ────────────────────────────────────────────────
 function useSbomData(natsClient:any){
   const kev7Map=useRef<Record<string,Kev7Row>>({});const enisaMap=useRef<Record<string,EnisaRow>>({});const epssMap=useRef<Record<string,EpssRow>>({});
-  const epssQueried=useRef<Set<string>>(new Set());const epssBusy=useRef(false);
+  const epssQueried=useRef<Set<string>>(new Set());const epssBusy=useRef(false);const epssAgain=useRef(false); // re-ask once the running pass ends (R-115)
   // The CVEs EPSS answered without a row and is to be asked about again: when, how many times so far, and whether the next one is the last.
   const epssNoRow=useRef<Map<string,{at:number;times:number;last:boolean}>>(new Map());
   const kev7Queried=useRef<Set<string>>(new Set());const kev7Busy=useRef(false);
@@ -328,7 +330,14 @@ function useSbomData(natsClient:any){
   const [scanNames,setScanNames]=useState<string[]>([]);const [connected,setConnected]=useState(false);
   // The seed ended (T2178): set only where it ends, never by the subscription; a failed seed leaves it false.
   const [seeded,setSeeded]=useState(false);const [updatedAt,setUpdatedAt]=useState(0);
-  const [analysers,setAnalysers]=useState<AnalyserData>(EMPTY_AN);
+  const [results,setAnalysers]=useState<AnalyserData>(EMPTY_AN);
+  // The connector's own scan rows, read apart from the analysers so that a change shows at once (decision 0006).
+  const [scanRows,setScanRows]=useState<Pick<AnalyserData,"scans"|"sbomScans">>({scans:{},sbomScans:{}});
+  const analysers=useMemo<AnalyserData>(()=>({...results,...scanRows}),[results,scanRows]);
+  // The sources that read "Scanning…" (srcKey), and those whose first scan is not all in yet: they are in no count.
+  const [scanning,setScanning]=useState<Set<string>>(()=>new Set());const [arriving,setArriving]=useState<Record<string,MetaRow>>({});
+  const beginNow=useRef<ScanState["begin"]>(()=>()=>{});const begin=useCallback<ScanState["begin"]>((k,sec)=>beginNow.current(k,sec),[]);
+  const scanState=useMemo<ScanState>(()=>({scanning,begin}),[scanning,begin]);
   const rowsNow=useRef<(gone?:string)=>void>(()=>{});const reloadRows=useCallback((gone?:string)=>rowsNow.current(gone),[]);
 
   // Seed + stream. On open, seed the dashboard with the latest snapshot per repo via
@@ -339,23 +348,48 @@ function useSbomData(natsClient:any){
     const nc:any=natsClient; if(!nc?.queryData&&!nc?.subscribe) return;
     let mounted=true;let live=true;let unsub:any;const reads=newestRead();
     const mapRow=(raw:any,tagmap:Record<string,string>)=>{const o:any={};for(const k in raw){o[tagmap[k]||k]=raw[k];}return o;};
+    const statusOf=(raw:any):AnStatus|null=>{const r=mapRow(raw,AN_STATUS_TAG);const sx=String(r.scan_xuid||"").trim(),an=String(r.analyser||"").trim();if(!sx||!an)return null;
+      return{scan:"",scan_xuid:sx,source_url:String(r.source_url||""),analyser:an,status:String(r.status||"").trim(),words:String(r.words||""),commit:String(r.commit||""),rows_commit:String(r.rows_commit||"").trim(),rows_at:toNum(r.rows_at),models:toNum(r.models),findings:toNum(r.findings),packages:toNum(r.packages),at:rowTime(raw._system_ts)};};
+    // Which sources read "Scanning…" (decision 0006): their newest scan row says so, this tab started one, or a
+    // result's rows are still coming in: `waiting` (sources whose newest read is not whole) and `awaited` (srcKey
+    // -> when its `ok` row was seen, until the sources were read after it). Set only when it changes.
+    let runs:Record<string,AnStatus>={},outcomes:Record<string,AnStatus>={},scansRead=false;
+    let metaAt:Record<string,number>={},waiting=new Set<string>();const awaited:Record<string,number>={};
+    const showScanning=()=>{if(!live)return;const now=Date.now();
+      const keys=scanningKeys({runs,outcomes,metaAt,started:startedScans(scanStore(),now),settling:[...Object.keys(awaited),...[...waiting].map(srcKey)],now});
+      setScanning(p=>p.size===keys.size&&[...keys].every(k=>p.has(k))?p:keys);};
+    beginNow.current=(key,sec)=>{const s={sx:outcomes[key]?.scan_xuid||"",at:metaAt[key]||0};
+      return()=>{const now=Date.now();rememberStart(scanStore(),key,{...s,until:now+noResultAfterMs(sec)},now);showScanning();};};
+    const scanReads=newestRead();let okTimer:any;
+    const loadScans=()=>scanReads.run(async()=>{
+      const q:any=await nc.queryData({tablespaceXUID:AN_STATUS_TS,queryType:"ast_rows",query:analyserRowsQuery(SCAN_ROW,true)});
+      return ((q?.rows||[]) as any[]).map(statusOf).filter((x):x is AnStatus=>!!x);
+    },rows=>{if(!live)return;
+      // Newest first: the newest row says whether a scan runs, the newest outcome is what is shown of the last one.
+      const run:typeof runs={},out:typeof outcomes={},done=rows.filter(x=>isOutcome(x.status)),now=Date.now();
+      for(const x of rows){const k=srcKey(x.source_url);if(k&&!run[k])run[k]=x;}
+      for(const x of done){const k=srcKey(x.source_url);if(k&&!out[k])out[k]=x;}
+      let ok=false;
+      for(const[k,x]of Object.entries(out))if(x.status==="ok"&&outcomes[k]?.scan_xuid!==x.scan_xuid){
+        const startAt=rows.find(y=>y.status==="scanning"&&y.scan_xuid===x.scan_xuid)?.at??x.at;
+        const shownAt=Math.max(0,...Object.entries(shown).filter(([su])=>srcKey(su)===k).map(([,y])=>y.at));
+        if(okAwaits({opened:!scansRead,okAt:x.at,startAt,shownAt,now})){awaited[k]=now;ok=true;}}
+      runs=run;outcomes=out;scansRead=true;
+      setScanRows({scans:out,sbomScans:newestSbomScans(done)});showScanning();
+      // Its rows are stored apart from the `ok` row: read them a moment later, without the reload's gap.
+      if(ok){clearTimeout(okTimer);okTimer=setTimeout(()=>{void loadSbom(new Set());},SETTLE.okMs);}
+    },e=>console.error("[sbom] scan rows load failed",e));
     // Analyser results: the latest status row per target + analyser, then exactly as many rows of
     // each result table as the newest status row with a rows_commit counted (as the meta row's counts do).
     const loadAnalysers=async()=>{
       try{
         if(!nc.queryData)return;
-        // The scan rows come in their own query: one is written every scan, so in the analysers'
+        // The scan rows come in their own query (loadScans): two are written every scan, so in the analysers'
         // window of 5,000 they would push out the rows of repositories whose analysers did not run again.
-        // Both newest first (analyserRowsQuery): newestSbomScans keeps an SBOM's first scan row (T2030).
-        const[sr,scr]:any[]=await Promise.all([
-          nc.queryData({tablespaceXUID:AN_STATUS_TS,queryType:"ast_rows",query:analyserRowsQuery(SCAN_ROW,false)}),
-          nc.queryData({tablespaceXUID:AN_STATUS_TS,queryType:"ast_rows",query:analyserRowsQuery(SCAN_ROW,true)}).catch(()=>null)]);
-        const latest:Record<string,AnStatus>={},counted:Record<string,AnStatus>={},scans:Record<string,AnStatus>={},scanRows:AnStatus[]=[];
-        for(const raw of [...((sr?.rows||[]) as any[]),...((scr?.rows||[]) as any[])]){
-          const r=mapRow(raw,AN_STATUS_TAG);const sx=String(r.scan_xuid||"").trim();const an=String(r.analyser||"").trim();if(!sx||!an)continue;
-          const st:AnStatus={scan:"",scan_xuid:sx,source_url:String(r.source_url||""),analyser:an,status:String(r.status||"").trim(),words:String(r.words||""),commit:String(r.commit||""),rows_commit:String(r.rows_commit||"").trim(),rows_at:toNum(r.rows_at),models:toNum(r.models),findings:toNum(r.findings),packages:toNum(r.packages)};
-          // The scan's own row: the newest per address (rows come newest first), kept out of the analysers.
-          if(an===SCAN_ROW){const k=scanKey(st.source_url);if(k&&!scans[k])scans[k]=st;scanRows.push(st);continue;}
+        const sr:any=await nc.queryData({tablespaceXUID:AN_STATUS_TS,queryType:"ast_rows",query:analyserRowsQuery(SCAN_ROW,false)});
+        const latest:Record<string,AnStatus>={},counted:Record<string,AnStatus>={};
+        for(const raw of (sr?.rows||[]) as any[]){
+          const st=statusOf(raw);if(!st)continue;const sx=st.scan_xuid,an=st.analyser;
           // One entry per source and analyser: the connector gives every scan a new scan_xuid and
           // one target may be pointed at one repository after another (decision 0002).
           const k=(st.source_url.trim()||sx)+"|"+an;if(!latest[k])latest[k]=st;if(!counted[k]&&st.rows_commit)counted[k]=st;
@@ -376,7 +410,7 @@ function useSbomData(natsClient:any){
           const first=rows.length?String(mapRow(rows[0],tag).scan_xuid||""):"";
           return rows.filter(raw=>String(mapRow(raw,tag).scan_xuid||"")===first).slice(0,lim);
         };
-        const out:AnalyserData={status,scans,sbomScans:newestSbomScans(scanRows),models:[],aiFindings:[],usage:[],ansibleDeps:[],ansibleFindings:[]};
+        const out:AnalyserData={...EMPTY_AN,status,models:[],aiFindings:[],usage:[],ansibleDeps:[],ansibleFindings:[]};
         const fnd=(raw:any,tag:Record<string,string>,scan:string):AnFinding=>{const r=mapRow(raw,tag);return{scan,scan_xuid:String(r.scan_xuid||""),source_url:String(r.source_url||""),kind:String(r.kind||""),id:String(r.id||""),severity:String(r.severity||""),subject:String(r.subject||""),location:String(r.location||""),title:String(r.title||""),detail:String(r.detail||""),scanner:String(r.scanner||""),link:String(r.link||"")};};
         await Promise.all(Object.values(counted).map(async c=>{
           // A target whose analyser is now off shows no rows; its tab says it was not chosen.
@@ -399,43 +433,81 @@ function useSbomData(natsClient:any){
       }catch(e){console.error("[sbom] analyser load failed",e);}
     };
     // Only the read asked last is shown (T2287, reads.run): readSbom reads, showSbom shows its answer.
-    type SbomRead={meta:Record<string,MetaRow>;answered:boolean;pkgMap:Record<string,PkgRow[]>;relMap:Record<string,RelRow[]>;vulnMap:Record<string,VulnRow[]>};
-    const readSbom=async():Promise<SbomRead>=>{
+    // A scan's four tables are stored apart, in any order: a source's read is shown once it is whole
+    // (wholeRead, readShown); until then the last one shown stays, and it is read again (settle).
+    type SrcRead={m:MetaRow;at:number;whole:boolean;pkgs:PkgRow[];rels:RelRow[];vulns:VulnRow[]};
+    type SbomRead={meta:Record<string,MetaRow>;answered:boolean;src:Record<string,SrcRead>;began:number};
+    const shown:Record<string,SrcRead>={};let opened:Record<string,number>|null=null;const since:Record<string,{at:number;t:number}>={};
+    // again: a re-read of these sources; any other whose Metadata row is the one shown is not read again.
+    const readSbom=async(again?:Set<string>):Promise<SbomRead>=>{
+        const began=Date.now();
         const mr:any=await nc.queryData({tablespaceXUID:METADATA_TS,queryType:"ast_rows",query:{filter:null,order_by:[{target:{field:"_system_ts"},direction:"DESC"}],limit:5000}});
-        const meta:Record<string,MetaRow>={};
+        const meta:Record<string,MetaRow>={},at:Record<string,number>={},prev:Record<string,number>={};
         for(const raw of ((mr?.rows||[]) as any[])){
           const m=mapRow(raw,META_TAG) as MetaRow;const stored=String(m.source_url||"");const su=stored.trim();
           // stored_urls: every form the rows of su were written in, for its Remove (R-017, T2043).
-          if(!su)continue; if(meta[su]){meta[su].stored_urls=addForms(meta[su].stored_urls,stored);continue;} meta[su]={...m,source_url:su,stored_urls:stored};
+          if(!su)continue; if(meta[su]){prev[su]??=rowTime(raw._system_ts);meta[su].stored_urls=addForms(meta[su].stored_urls,stored);continue;} at[su]=rowTime(raw._system_ts);meta[su]={...m,source_url:su,stored_urls:stored};
         }
-        const repos=Object.keys(meta);
-        const pkgMap:Record<string,PkgRow[]>={},relMap:Record<string,RelRow[]>={},vulnMap:Record<string,VulnRow[]>={};
+        const src:Record<string,SrcRead>={};
         // Every form the rows of su were written in (its Metadata rows' stored_urls), so rows stamped with surrounding spaces load too (R-017, T2048).
-        const qy=async(ts:string,su:string,lim:number)=> lim>0 ? (((await nc.queryData({tablespaceXUID:ts,queryType:"ast_rows",query:{filter:formsFilter((meta[su].stored_urls||su).split("\n")),order_by:[{target:{field:"_system_ts"},direction:"DESC"}],limit:lim}}))?.rows)||[]) : [];
-        await Promise.all(repos.map(async su=>{
-          const nP=Math.max(0,parseInt(String(meta[su].total_packages||"0"),10)||0);
-          const nR=Math.max(0,parseInt(String(meta[su].total_rels||"0"),10)||0);
-          const nV=Math.max(0,parseInt(String(meta[su].total_vulns||"0"),10)||0);
+        const qy=async(ts:string,su:string,lim:number):Promise<any[]>=> lim>0 ? (((await nc.queryData({tablespaceXUID:ts,queryType:"ast_rows",query:{filter:formsFilter((meta[su].stored_urls||su).split("\n")),order_by:[{target:{field:"_system_ts"},direction:"DESC"}],limit:lim}}))?.rows)||[]) : [];
+        await Promise.all(Object.keys(meta).map(async su=>{
+          const m=meta[su];if(again&&!again.has(su)&&shown[su]?.at===at[su]){src[su]={...shown[su],m};return;}
+          const nP=Math.max(0,parseInt(String(m.total_packages||"0"),10)||0);
+          const nR=Math.max(0,parseInt(String(m.total_rels||"0"),10)||0);
+          const nV=Math.max(0,parseInt(String(m.total_vulns||"0"),10)||0);
           const [pr,rr,vr]=await Promise.all([qy(PACKAGES_TS,su,nP),qy(RELATIONSHIPS_TS,su,nR),qy(VULN_TS,su,nV)]);
-          pkgMap[su]=(pr as any[]).map(raw=>{const o=mapRow(raw,PKG_TAG) as PkgRow;o.source_url=su;return o;});
-          relMap[su]=(rr as any[]).map(raw=>{const o=mapRow(raw,REL_TAG) as RelRow;o.source_url=su;return o;});
-          vulnMap[su]=(vr as any[]).map(raw=>{const o=mapRow(raw,VULN_TAG) as VulnRow;o.source_url=su;if(!o.cve){const mc=(o.cve_urls||"").match(/CVE-\d{4}-\d+/i);const vid=(o.vulnerability_id||"").trim();o.cve=(mc?mc[0]:(/^CVE-\d{4}-\d+$/i.test(vid)?vid:"")).toUpperCase();}return o;});
+          src[su]={m,at:at[su],whole:wholeRead([{total:m.total_packages,rows:pr},{total:m.total_rels,rows:rr},{total:m.total_vulns,rows:vr}],prev[su]||0),
+            pkgs:pr.map(raw=>{const o=mapRow(raw,PKG_TAG) as PkgRow;o.source_url=su;return o;}),
+            rels:rr.map(raw=>{const o=mapRow(raw,REL_TAG) as RelRow;o.source_url=su;return o;}),
+            vulns:vr.map(raw=>{const o=mapRow(raw,VULN_TAG) as VulnRow;o.source_url=su;if(!o.cve){const mc=(o.cve_urls||"").match(/CVE-\d{4}-\d+/i);const vid=(o.vulnerability_id||"").trim();o.cve=(mc?mc[0]:(/^CVE-\d{4}-\d+$/i.test(vid)?vid:"")).toUpperCase();}return o;})};
         }));
-        return{meta,answered:Array.isArray(mr?.rows),pkgMap,relMap,vulnMap};
+        return{meta,answered:Array.isArray(mr?.rows),src,began};
     };
-    const showSbom=({meta,answered,pkgMap,relMap,vulnMap}:SbomRead)=>{
+    const showSbom=({meta,answered,src,began}:SbomRead)=>{
         if(!live)return;
-        const repos=Object.keys(meta);
+        const repos=Object.keys(meta),now=Date.now();
         // An answered read with no rows clears the sources (the last one removed); no row list keeps them (R-011, T2287).
         const what=sourcesShown(answered,repos.length);
-        if(what!=="show"){if(what==="clear"){setPkgs([]);setRels([]);setVulns([]);setMetaByScan({});setScanNames([]);}setConnected(true);setSeeded(true);return;}
-        setPkgs(Object.values(pkgMap).flat());setRels(Object.values(relMap).flat());setVulns(Object.values(vulnMap).flat());
-        setMetaByScan(meta);
-        setScanNames(repos.filter(s=>s&&s!=="__unknown__").sort());
-        setConnected(true);setSeeded(true);setUpdatedAt(Date.now());
+        if(what!=="keep"){
+          for(const su of Object.keys(shown))if(!meta[su])delete shown[su];
+          opened??=Object.fromEntries(repos.map(su=>[su,src[su].at]));
+          metaAt={};waiting=new Set();
+          for(const su of repos){const k=srcKey(su);metaAt[k]=Math.max(metaAt[k]||0,src[su].at);}
+        }
+        // The read that began after an `ok` row was stored ends its "Scanning…"; with no Metadata row yet, within the bound.
+        for(const[k,t]of Object.entries(awaited))if(okRead({since:t,began,meta:!!metaAt[k],now}))delete awaited[k];
+        if(what!=="keep"){
+          const first:Record<string,MetaRow>={};
+          for(const su of repos){const x=src[su],k=srcKey(su),fresh=now-x.at<SETTLE.youngMs||opened![su]!==x.at;
+            if(since[su]?.at!==x.at)since[su]={at:x.at,t:now};
+            const waitedMs=now-since[su].t,last=!!shown[su];
+            // A new scan's rows and its row on Sources change in one step (heldForRow).
+            const held=shown[su]?.at!==x.at&&heldForRow({runAt:scanRunning(runs[k],now)?runs[k].at:0,awaited:k in awaited,fresh,metaAt:x.at,waitedMs});
+            const show=held?(last?"last":"none"):readShown({whole:x.whole,fresh,waitedMs,last});
+            if(show==="new")shown[su]=x;else{waiting.add(su);if(show==="none")first[su]=x.m;else shown[su]={...shown[su],m:{...shown[su].m,stored_urls:x.m.stored_urls||su}};}
+          }
+          setArriving(first);
+        }
+        const have=repos.filter(su=>shown[su]);
+        if(what==="clear"){setPkgs([]);setRels([]);setVulns([]);setMetaByScan({});setScanNames([]);}
+        if(what==="show"){
+          setPkgs(have.flatMap(su=>shown[su].pkgs));setRels(have.flatMap(su=>shown[su].rels));setVulns(have.flatMap(su=>shown[su].vulns));
+          setMetaByScan(Object.fromEntries(have.map(su=>[su,{...shown[su].m,partial:shown[su].whole?"":"yes"}])));
+          setScanNames(have.filter(s=>s!=="__unknown__").sort());
+          setUpdatedAt(now);
+        }
+        setConnected(true);setSeeded(true);showScanning();settle();
     };
-    const loadSbom=()=>reads.run(readSbom,showSbom,e=>console.error("[sbom] seed load failed",e));
-    const loadAll=()=>Promise.all([loadSbom(),loadAnalysers()]);
+    let settleTimer:any;
+    const settle=()=>{clearTimeout(settleTimer);const now=Date.now();
+      const due=[...waiting].some(su=>now-(since[su]?.t??0)<SETTLE.forMs+SETTLE.gapMs)||Object.keys(awaited).length>0;
+      if(due)settleTimer=setTimeout(()=>{if(!mounted)return;if(waiting.size)void loadScans();void loadSbom(new Set(waiting));},SETTLE.gapMs);};
+    const loadSbom=(again?:Set<string>)=>reads.run(()=>readSbom(again),showSbom,(e,newest)=>{console.error("[sbom] seed load failed",e);
+      for(const[k,t]of Object.entries(awaited))if(Date.now()-t>=SETTLE.forMs)delete awaited[k];
+      showScanning();if(newest)settle();});
+    // The scan rows first: a source's new rows wait for its row on Sources (heldForRow), so that is read before them.
+    const loadAll=()=>Promise.all([loadScans().catch(()=>{}).then(()=>loadSbom()),loadAnalysers()]);
     // A Remove's re-read, at once (T2287); when it fails and is still the newest read, the reload reads again
     // (no newer row is coming for the live signal or the poll). After a refused hand-added delete it reads
     // again until the removed SBOM's rows are gone, bounded, stopping at any later read (readUntilGone, T2300).
@@ -470,7 +542,7 @@ function useSbomData(natsClient:any){
     // signal "something changed" (one small AST query each) and reload as the
     // live path would. Harmless when live frames do arrive: reloads are
     // debounced and gapped (MIN_RELOAD_GAP).
-    const POLL_MS=60000;const lastSeen:Record<string,string>={};
+    const POLL_MS=10000;const lastSeen:Record<string,string>={};
     const newest=async(ts:string):Promise<string>=>{try{const r:any=await natsClient.queryData({tablespaceXUID:ts,queryType:"ast_rows",query:{filter:null,order_by:[{target:{field:"_system_ts"},direction:"DESC"}],limit:1}});const row=(r?.rows||[])[0];return row?String(row._system_ts??row.timestamp??""):"";}catch{return "";}};
     const poll=async()=>{
       if(!mounted||!natsClient?.queryData)return;
@@ -478,9 +550,13 @@ function useSbomData(natsClient:any){
         const v=await newest(ts);if(!mounted)return;
         const prev=lastSeen[ts];lastSeen[ts]=v;
         if(prev===undefined||v===""||v===prev)continue;
+        if(ts===AN_STATUS_TS)void loadScans(); // the scan rows alone, at once (decision 0006)
         scheduleReload();
       }
     };
+    let scansTimer:any;const soonScans=()=>{clearTimeout(scansTimer);scansTimer=setTimeout(()=>{if(mounted)void loadScans();},1000);};
+    // A time limit passes with no new row, so "Scanning…" is asked again every five seconds.
+    const limitTimer=setInterval(showScanning,5000);
     poll();const pollTimer=setInterval(poll,POLL_MS);
     loadAll();
     (async()=>{
@@ -499,7 +575,7 @@ function useSbomData(natsClient:any){
                 // finishes, so it is the only honest "new data is ready" signal.
                 if(ts===PACKAGES_TS||ts===RELATIONSHIPS_TS||ts===VULN_TS){/* mid-scan; wait for META */}
                 // An analyser status row is written when a run is queued and when it ends.
-                else if(ts===METADATA_TS||ts===AN_STATUS_TS){scheduleReload();}
+                else if(ts===METADATA_TS||ts===AN_STATUS_TS){if(ts===AN_STATUS_TS)soonScans();scheduleReload();}
               }
               // Rows are not assembled in the browser: loadAll() owns all state,
               // and the intel bootstraps set their own lookups directly.
@@ -509,7 +585,7 @@ function useSbomData(natsClient:any){
         }
       }catch(e){console.error("subscribe failed",e);}
     })();
-    return()=>{live=false;mounted=false;clearInterval(pollTimer);try{unsub?.();}catch{}};
+    return()=>{live=false;mounted=false;clearInterval(pollTimer);clearInterval(limitTimer);clearTimeout(scansTimer);clearTimeout(okTimer);clearTimeout(settleTimer);clearTimeout(reloadTimer);try{unsub?.();}catch{}};
   },[natsClient]);
 
   // We pull only the CVEs in our scans via the confirmed IN filter (see runQuery below).
@@ -575,7 +651,8 @@ function useSbomData(natsClient:any){
       finally{
         epssBusy.current=false;
         // Interrupted (newer scan data, or a retry it overtook): run again for the CVEs not asked yet, as CISA and ENISA do.
-        if(pass.cancelled||cancelled)setEpssPass(p=>p+1);else if(!pass.failed){setEpssChecked(firstRepeatDone());if(waiting().length>0)retry.current?.schedule();}
+        if(epssAgain.current){epssAgain.current=false;epssQueried.current.clear();epssNoRow.current.clear();setEpssPass(p=>p+1);}
+        else if(pass.cancelled||cancelled)setEpssPass(p=>p+1);else if(!pass.failed){setEpssChecked(firstRepeatDone());if(waiting().length>0)retry.current?.schedule();}
       }
     })();
     return()=>{cancelled=true;};
@@ -669,9 +746,14 @@ function useSbomData(natsClient:any){
 
   // Ask every CVE again once an empty feed's first rows landed (T2223): its pass asked an empty list.
   // Unchecked at once (no frame with the empty list's answers); a pass already running asks again when it ends.
-  const reask=useCallback((k:"kev"|"enisa")=>{const kv=k==="kev";(kv?setKev7Checked:setEnisaChecked)(false);
-    if((kv?kev7Busy:enisaBusy).current)(kv?kev7Again:enisaAgain).current=true;else{(kv?kev7Queried:enisaQueried).current.clear();(kv?setKev7Pass:setEnisaPass)(p=>p+1);}},[]);
-  return{pkgs,rels,metaByScan,vulns,scanNames,connected,seeded,updatedAt,kev7Lookup,enisaLookup,epssLookup,kev7Checked,enisaChecked,epssChecked,analysers,feedDown,reask,reloadRows};
+  // EPSS also forgets which CVEs it answered without a row, so its two asks run against the filled table (R-115).
+  const reask=useCallback((k:"epss"|"kev"|"enisa")=>{
+    const f={epss:{check:setEpssChecked,busy:epssBusy,again:epssAgain,asked:epssQueried,pass:setEpssPass},
+      kev:{check:setKev7Checked,busy:kev7Busy,again:kev7Again,asked:kev7Queried,pass:setKev7Pass},
+      enisa:{check:setEnisaChecked,busy:enisaBusy,again:enisaAgain,asked:enisaQueried,pass:setEnisaPass}}[k];
+    f.check(false);
+    if(f.busy.current)f.again.current=true;else{f.asked.current.clear();if(k==="epss")epssNoRow.current.clear();f.pass(p=>p+1);}},[]);
+  return{pkgs,rels,metaByScan,vulns,scanNames,connected,seeded,updatedAt,kev7Lookup,enisaLookup,epssLookup,kev7Checked,enisaChecked,epssChecked,analysers,feedDown,reask,reloadRows,scanState,arriving};
 }
 
 type SevCounts=Partial<Record<SevKey,number>>;
@@ -859,12 +941,12 @@ function ThreatIntelPanel({vulns,vulnCveIds,kev7Lookup,enisaLookup,epssLookup,ke
 }
 
 // ── Dashboard ─────────────────────────────────────────────────────
-function DashboardPage({pkgs,vulns,scanNames,metaByScan,connected,kev7Lookup,enisaLookup,epssLookup,kev7Checked,enisaChecked,kevEmpty,enisaEmpty}:{kevEmpty:boolean;enisaEmpty:boolean;pkgs:PkgRow[];vulns:VulnRow[];scanNames:string[];metaByScan:Record<string,MetaRow>;connected:boolean;kev7Lookup:Record<string,Kev7Row>;enisaLookup:Record<string,EnisaRow>;epssLookup:Record<string,EpssRow>;kev7Checked:boolean;enisaChecked:boolean;}){
+function DashboardPage({pkgs,vulns,scanNames,metaByScan,connected,kev7Lookup,enisaLookup,epssLookup,kev7Checked,enisaChecked,kevEmpty,enisaEmpty,epssLoading}:{kevEmpty:boolean;enisaEmpty:boolean;epssLoading:boolean;pkgs:PkgRow[];vulns:VulnRow[];scanNames:string[];metaByScan:Record<string,MetaRow>;connected:boolean;kev7Lookup:Record<string,Kev7Row>;enisaLookup:Record<string,EnisaRow>;epssLookup:Record<string,EpssRow>;kev7Checked:boolean;enisaChecked:boolean;}){
   const totalPkgs=pkgs.length;const totalVulns=vulns.length;const fixAvail=vulns.filter(v=>v.fixed_version&&v.fixed_version.trim()!=="").length;
   const sevCounts:SevCounts={};for(const v of vulns){const k=sevOf(v);sevCounts[k]=(sevCounts[k]||0)+1;}const critCount=sevCounts.critical||0;
   const M=useMemo(()=>scopeMetrics(vulns,kev7Lookup,enisaLookup,epssLookup),[vulns,kev7Lookup,enisaLookup,epssLookup]);
   const vulnIds=M.ids;const vulnCveIds=M.cves;const exploitedCount=M.exploited;const highEpssCount=M.highEpss;
-  const sbomLoading=!connected;const cov=vulnCoverage(metaByScan,vulns.filter(v=>srcOf(v)==="manual").length);const fl=dashboardFeedLoading({kevChecked:kev7Checked,kevRows:Object.keys(kev7Lookup).length,enisaChecked,enisaRows:Object.keys(enisaLookup).length,kevEmpty,enisaEmpty});const kev7Loading=fl.kev;const enisaLoading=fl.enisa;const epssLoading=Object.keys(epssLookup).length===0;const intelLoading=kev7Loading&&epssLoading;
+  const sbomLoading=!connected;const cov=vulnCoverage(metaByScan,vulns.filter(v=>srcOf(v)==="manual").length);const fl=dashboardFeedLoading({kevChecked:kev7Checked,kevRows:Object.keys(kev7Lookup).length,enisaChecked,enisaRows:Object.keys(enisaLookup).length,kevEmpty,enisaEmpty});const kev7Loading=fl.kev;const enisaLoading=fl.enisa;const intelLoading=kev7Loading&&epssLoading;
   const donutData=useMemo(()=>SEV_ORDER.filter(k=>(sevCounts[k]||0)>0).map(k=>({label:SEV_STYLE[k].label,value:sevCounts[k]||0,color:SEV_STYLE[k].solid})),[vulns]);
   const typeCount:Record<string,number>={};for(const p of pkgs){const t=p.type||"unknown";typeCount[t]=(typeCount[t]||0)+1;}
   const typeDonut=Object.entries(typeCount).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([t,n])=>({label:t,value:n,color:typeColor(t)}));
@@ -890,7 +972,7 @@ function DashboardPage({pkgs,vulns,scanNames,metaByScan,connected,kev7Lookup,eni
           <div style={{fontSize:13,color:C.tt}}>{connected?`Live · ${scanNames.length} sources · ${cov.none?"vulnerabilities not matched yet":`${totalVulns} vulns`}${cov.partial?` · ${cov.partial}`:""}`:"Connecting to live data…"}</div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
             {[{label:"SBOM",loaded:!sbomLoading,color:C.acc},{label:"CISA KEV",loaded:!kev7Loading,color:C.kev},{label:"ENISA KEV",loaded:!enisaLoading,color:"#c4b5fd"},{label:"EPSS",loaded:!epssLoading,color:"#a78bfa"}].map((t,i)=>(
-              <span key={i} style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:11,color:t.loaded?t.color:C.tt,background:t.loaded?t.color+"18":"rgba(148,163,184,0.06)",border:`1px solid ${t.loaded?t.color+"40":C.bd}`,padding:"3px 8px",borderRadius:4}}>
+              <span key={i} data-testid={`feed-badge-${t.label}`} data-state={t.loaded?"ready":"loading"} style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:11,color:t.loaded?t.color:C.tt,background:t.loaded?t.color+"18":"rgba(148,163,184,0.06)",border:`1px solid ${t.loaded?t.color+"40":C.bd}`,padding:"3px 8px",borderRadius:4}}>
                 {t.loaded?<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>:<span style={{width:8,height:8,border:`1.5px solid rgba(148,163,184,0.3)`,borderTopColor:C.acc,borderRadius:"50%",display:"inline-block",animation:"spin 0.8s linear infinite"}}/>}
                 {t.label}
               </span>
@@ -984,6 +1066,15 @@ const normTarget=(u:string)=>String(u||"").trim().toLowerCase().replace(/^https?
 // A scan row's key, compared as Add Repo compares addresses (CC-108): a repository loosely, an
 // image's reference (or an uploaded SBOM's sbom: name) as written, since a tag is case-sensitive.
 const scanKey=(u:string)=>{const t=String(u||"").trim();return /^(https?:\/\/|git@|ssh:\/\/)/i.test(t)?normTarget(t):t;};
+// One source's key for "Scanning…": an uploaded SBOM's target id (any file name), else its scan row's key.
+const srcKey=(u:string)=>sbomSource(String(u||"").trim())?.id??scanKey(u);
+// Which sources read "Scanning…" on every page, and what this tab starts (decision 0006): begin notes what is
+// known of a source before the request; its answer remembers the start, until a result or the scan time limit.
+type ScanState={scanning:Set<string>;begin:(key:string,timeoutSec:number)=>()=>void};
+const ScanCtx=createContext<ScanState>({scanning:new Set(),begin:()=>()=>{}});
+// The tab's storage, or this page's memory where the browser gives none.
+const pageMemory:Record<string,string>={};
+const scanStore=()=>tabStore()??{getItem:(k:string)=>pageMemory[k]??null,setItem:(k:string,v:string)=>{pageMemory[k]=v;}};
 // When the newest scan of a target finished (ms since epoch), 0 when never scanned.
 const lastScanAt=(metaByScan:Record<string,MetaRow>,url:string)=>{const k=normTarget(url);let at=0;for(const [key,m] of Object.entries(metaByScan||{})){if(normTarget(m?.source_url||key)!==k)continue;const raw=String(m?.scan_at||"");const n=Number(raw);const ts=n?(n<1e12?n*1000:n):(Date.parse(raw)||0);if(ts>at)at=ts;}return at;};
 // The target's three analyser boxes (REQ-001 R-012: each named after the tool that runs it).
@@ -1004,12 +1095,12 @@ function useScanTargets(natsClient:any,manager:boolean){
   return{targets,refused,timeoutSec,load};
 }
 const ROLES_SENTENCE="Adding a repository or image needs a role in this app that may change its connections: the app's Admin, a Developer for the app, or Connections and values · Change. The repositories and images scanned so far are on Sources.";
-// After Run Scan the row waits for the connector's next scan row (T1906) or a newer scan, for the
-// scan time limit and a minute: a scan that writes no row (a cancelled one, or a connector before
-// 1.2.1) only logs, so past that the row says none came (decision 4).
+// While a scan of the target runs, whoever started it, the row reads "Scanning…" and Run Scan is off
+// (decision 0006). A Run Scan pressed here says how it ended: a result, or none within the scan time
+// limit and a minute (a connector before 1.2.1 writes no row; decision 4).
 function TargetRow({t,metaByScan,scans,natsClient,timeoutSec,removable,nested=[],removeWith={},onGone,onNote}:{t:ScanTarget;metaByScan:Record<string,MetaRow>;scans:Record<string,AnStatus>;natsClient:any;timeoutSec:number;removable?:boolean;nested?:string[];removeWith?:RemoveWith;onGone?:(said:string)=>void;onNote?:(note:string)=>void}){
   const url=String(t.address?.url||"");const at=lastScanAt(metaByScan,url);const isImage=t.address?.url_type==="image";
-  // The connector's scan row for this address (T1906): a Run Scan waits for one with a new scan_xuid.
+  // The newest outcome of the connector's scan rows for this address.
   const scanSt:AnStatus|undefined=scans?.[scanKey(url)];const sx=scanSt?.scan_xuid||"";
   const[dropping,setDropping]=useState(false);
   // Remove (decision 4, answer A): the target, its scanned rows, then its hand-added packages;
@@ -1021,16 +1112,21 @@ function TargetRow({t,metaByScan,scans,natsClient,timeoutSec,removable,nested=[]
     if("gone" in r&&onGone){onGone(r.gone);return;}
     if("note" in r&&onNote){onNote(r.note);return;}
     setSaid("note" in r?r.note:removeGoneSaid(r));setDropping(false);}; // only an edge refusal reads "Remove refused" (T2048)
-  const[asking,setAsking]=useState(false);const[busy,setBusy]=useState(false);const[said,setSaid]=useState("");const[from,setFrom]=useState<number|null>(null);const[fromSx,setFromSx]=useState("");const[staleSx,setStaleSx]=useState<string|null>(null);
-  useEffect(()=>{if(from===null)return;if(sx&&sx!==fromSx){setFrom(null);setSaid(scanSt?.status==="failed"?"":"Scan finished.");}else if(at>from){setFrom(null);setSaid("Scan finished.");}},[at,from,sx,fromSx]);
-  useEffect(()=>{if(from===null)return;const w=setTimeout(()=>{setFrom(null);setStaleSx(fromSx);setSaid(`No result within the scan time limit (${limitLabel(timeoutSec)}): the scan failed or is still waiting; the connection's log says why (Connections → SBOM scans).`);},noResultAfterMs(timeoutSec));return()=>clearTimeout(w);},[from,timeoutSec,fromSx]);
-  const run=async()=>{setBusy(true);setSaid("");const before=at;setFromSx(sx);try{await runScan(natsClient,t.id);setFrom(before);setSaid("Scan started — results will appear here when it finishes.");}catch(e:any){if(isForwardTimeout(e)){setFrom(before);setSaid("Scan running on the edge — results will appear when it finishes.");}else setSaid("Run Scan refused: "+String(e?.message||e));}setBusy(false);setAsking(false);};
+  const[asking,setAsking]=useState(false);const[busy,setBusy]=useState(false);const[said,setSaid]=useState("");const[pressed,setPressed]=useState<{sx:string;at:number}|null>(null);const[staleSx,setStaleSx]=useState<string|null>(null);
+  const{scanning,begin}=useContext(ScanCtx);const running=scanning.has(scanKey(url));
+  useEffect(()=>{if(!pressed||running)return;setPressed(null);
+    if(sx&&sx!==pressed.sx)setSaid(scanSt?.status==="failed"?"":"Scan finished.");
+    else if(at>pressed.at)setSaid("Scan finished.");
+    else{setStaleSx(pressed.sx);setSaid(`No result within the scan time limit (${limitLabel(timeoutSec)}): the scan failed or is still waiting; the connection's log says why (Connections → SBOM scans).`);}
+  },[pressed,running,at,sx,timeoutSec]);
+  const run=async()=>{setBusy(true);setSaid("");const was={sx,at},started=begin(scanKey(url),timeoutSec);const go=(words:string)=>{started();setPressed(was);setSaid(words);};
+    try{await runScan(natsClient,t.id);go("Scan started — results will appear here when it finishes.");}catch(e:any){if(isForwardTimeout(e))go("Scan running on the edge — results will appear when it finishes.");else setSaid("Run Scan refused: "+String(e?.message||e));}setBusy(false);setAsking(false);};
   const btn:any={fontSize:12,padding:"6px 12px",borderRadius:8,cursor:"pointer",border:`1px solid ${C.bd}`,background:C.surface,color:C.ts,whiteSpace:"nowrap"};
   return(<div data-testid="scan-target" style={{display:"grid",gridTemplateColumns:"minmax(0,2fr) 130px 190px auto",gap:12,alignItems:"center",padding:"11px 14px",borderTop:`1px solid ${C.bd}`}}>
-    <div style={{minWidth:0}}><div style={{fontSize:13.5,fontWeight:600,color:C.tp,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}} title={url}><span data-testid="scan-target-kind" style={{fontSize:11,fontWeight:500,color:C.tt,border:`1px solid ${C.bd}`,borderRadius:6,padding:"1px 6px",marginRight:8}}>{isImage?"Image":"Repository"}</span>{shortUrl(url)}</div>{said&&<div role="status" style={{fontSize:12,color:/refused|No result/.test(said)?C.dng:C.tt,marginTop:3}}>{said}</div>}{from===null&&scanSt?.status==="failed"&&sx!==staleSx&&<ScanFailed st={scanSt}/>}</div>
+    <div style={{minWidth:0}}><div style={{fontSize:13.5,fontWeight:600,color:C.tp,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}} title={url}><span data-testid="scan-target-kind" style={{fontSize:11,fontWeight:500,color:C.tt,border:`1px solid ${C.bd}`,borderRadius:6,padding:"1px 6px",marginRight:8}}>{isImage?"Image":"Repository"}</span>{shortUrl(url)}</div>{said&&<div role="status" style={{fontSize:12,color:/refused|No result/.test(said)?C.dng:C.tt,marginTop:3}}>{said}</div>}{!running&&scanSt?.status==="failed"&&sx!==staleSx&&<ScanFailed st={scanSt}/>}</div>
     <div style={{fontSize:12.5,color:C.ts}}>{scheduleLabel(t.address?.poll_interval_sec)}</div>
-    <div style={{fontSize:12.5,color:C.ts}}>{from!==null?"Scanning…":at?"Last scan "+new Date(at).toLocaleString():"Not scanned yet"}</div>
-    <div style={{display:"flex",gap:6,justifyContent:"flex-end"}}>{asking?<><span style={{fontSize:12,color:C.ts,alignSelf:"center"}}>Scan this target in full now?</span><button disabled={busy} onClick={run} style={{...btn,background:C.acc,borderColor:C.acc,color:"#fff",fontWeight:600}}>{busy?"Starting…":"Run Scan"}</button><button onClick={()=>setAsking(false)} style={btn}>Cancel</button></>:<><button disabled={from!==null||dropping} onClick={()=>setAsking(true)} style={btn}>Run Scan</button>{removable&&<button disabled={dropping} onClick={remove} style={{...btn,color:C.dng}}>{dropping?"Removing…":"Remove"}</button>}</>}</div>
+    <div style={{fontSize:12.5,color:C.ts}}>{running?"Scanning…":at?"Last scan "+new Date(at).toLocaleString():"Not scanned yet"}</div>
+    <div style={{display:"flex",gap:6,justifyContent:"flex-end"}}>{asking&&!running?<><span style={{fontSize:12,color:C.ts,alignSelf:"center"}}>Scan this target in full now?</span><button disabled={busy} onClick={run} style={{...btn,background:C.acc,borderColor:C.acc,color:"#fff",fontWeight:600}}>{busy?"Starting…":"Run Scan"}</button><button onClick={()=>setAsking(false)} style={btn}>Cancel</button></>:<><button disabled={running||dropping} onClick={()=>setAsking(true)} style={btn}>Run Scan</button>{removable&&<button disabled={dropping} onClick={remove} style={{...btn,color:C.dng}}>{dropping?"Removing…":"Remove"}</button>}</>}</div>
   </div>);
 }
 // Sources' list of the connection's targets: offered only when the host says the member may
@@ -1090,7 +1186,8 @@ function AddRepoPage({natsClient,metaByScan,scans,onSources}:{natsClient:any;met
   const[busy,setBusy]=useState(false);const[err,setErr]=useState("");const[added,setAdded]=useState<ScanTarget|null>(null);
   const lbl:any={fontSize:12,color:C.ts,fontWeight:500,display:"block",marginBottom:6};
   const inp:any={width:"100%",boxSizing:"border-box",fontSize:14,padding:"10px 14px",border:`1px solid ${C.bd}`,borderRadius:8,background:C.surface2,color:C.tp,outline:"none"};
-  const submit=async()=>{const u=url.trim();if(!u)return;setBusy(true);setErr("");try{
+  const{begin}=useContext(ScanCtx);
+  const submit=async()=>{const u=url.trim();if(!u)return;setBusy(true);setErr("");const started=begin(scanKey(u),timeoutSec);try{
     // A repository's address is compared loosely; an image's reference as written (a tag is case-sensitive).
     const same=(x:ScanTarget)=>isImage?x.address?.url_type==="image"&&String(x.address?.url||"").trim()===u:x.address?.url_type!=="image"&&normTarget(String(x.address?.url||""))===normTarget(u);
     // An image: its reference, an optional registry user and password or token (the manifest's
@@ -1099,6 +1196,7 @@ function AddRepoPage({natsClient,metaByScan,scans,onSources}:{natsClient:any;met
     // The targets are read again first; a failed read saves nothing (saveIfNew, decision 4).
     const r:any=await saveIfNew(load,same,()=>addRepoSave(natsClient,address,token,isImage));
     if(r==="dup"){setErr(`That ${isImage?"image":"repository"} is already added: see Sources.`);return;}
+    started(); // the connector scans a new target at once: Sources reads "Scanning…" from here on
     setAdded({id:String(r?.id||""),kind:"stream",address:{url:u,url_type:kind,poll_interval_sec:poll},state:String(r?.state||"")});setToken("");setRegUser("");setAn({ai_models:false,python_usage:false,ansible:false});load();
   }catch(e:any){setErr(String(e?.message||e));}finally{setBusy(false);}};
   // Add is refused while the targets could not be read: a Retry must read them first (decision 4).
@@ -1146,12 +1244,12 @@ function AddSbomPage({natsClient,onSources}:{natsClient:any;onSources:()=>void})
 }
 
 // ── Repo List ─────────────────────────────────────────────────────
-// The analyser line of a Sources card: "Scanning…" while any analyser of the target is queued,
+// The analyser line of a Sources card: "Scanning…" while its scan runs or any analyser of the target is queued,
 // otherwise the teal AI chip when its latest ai-models run has models, and the words of a failed or skipped run.
 const anLabel=(id:string)=>ANALYSERS.find(a=>a.id===id)?.label||id;
-function AnalyserLine({st,scanSt}:{st:Record<string,AnStatus>;scanSt?:AnStatus}){
-  const all=Object.values(st||{});const queued=all.some(x=>x.status==="queued");const ai=st?.["ai-models"];const n=anHasRows(ai)?ai.models:0;
-  const bad=all.filter(x=>(x.status==="failed"||x.status==="skipped")&&x.words);const failed=scanSt?.status==="failed";
+function AnalyserLine({st,scanSt,running}:{st:Record<string,AnStatus>;scanSt?:AnStatus;running:boolean}){
+  const all=Object.values(st||{});const queued=running||all.some(x=>x.status==="queued");const ai=st?.["ai-models"];const n=anHasRows(ai)?ai.models:0;
+  const bad=all.filter(x=>(x.status==="failed"||x.status==="skipped")&&x.words);const failed=!running&&scanSt?.status==="failed";
   if(!queued&&n<=0&&!bad.length&&!failed)return null;
   return(<div style={{display:"flex",flexDirection:"column",gap:5,marginBottom:12}}>
     {failed&&scanSt&&<ScanFailed st={scanSt}/>}
@@ -1179,18 +1277,21 @@ function ScanFailed({st}:{st:AnStatus}){
 // minutes, so the card says "still being removed" meanwhile in that tab (platform custom-connectors.md "The
 // SBOM app's Add SBOM", T1898; removeSbom). The edge's words are shown as they come. The Repositories
 // filter hides the list but keeps it mounted, so its count stays the one count (T1916).
-// A card whose newest connector `scan` row (by its id, any file name) is failed says why, and its Run
-// scan reads "Scanning…" until a scan row with another scan_xuid or a newer match (T1937, CC-108).
+// A card whose newest `ok` or `failed` scan row (by its id, any file name) is failed says why; while a scan
+// runs it reads "Scanning…" instead (decision 0006).
 function tabStore(){try{return sessionStorage;}catch{return null;}}
-function SbomTargets({natsClient,sbomScans,scanRows,metaByScan,onSelect,onCount,onRemoved}:{onRemoved:(gone?:string)=>void;natsClient:any;sbomScans:string[];scanRows:Record<string,AnStatus>;metaByScan:Record<string,MetaRow>;onSelect:(s:string)=>void;onCount:(n:number)=>void;}){
+// "scanned <local date and time>": scan_at as seconds or milliseconds since the epoch (as lastScanAt reads
+// it) or an ISO time; it was printed raw ("scanned 1797937796683"). The line keeps starting with "scanned".
+function scannedWords(raw:string){const n=Number(raw);const ts=raw?(n?(n<1e12?n*1000:n):Date.parse(raw)):NaN;return isFinite(ts)&&ts>0?`scanned ${new Date(ts).toLocaleString()}`:"scanned";}
+function SbomTargets({natsClient,sbomScans,scanRows,metaByScan,onSelect,onCount,onRemoved,cardCtx}:{cardCtx:CardCtx;onRemoved:(gone?:string)=>void;natsClient:any;sbomScans:string[];scanRows:Record<string,AnStatus>;metaByScan:Record<string,MetaRow>;onSelect:(s:string)=>void;onCount:(n:number)=>void;}){
   const manager=useCanManageConnections()===true;
   const access=useAppAccessInfo();const verbsOf=(ts:string)=>access?entityVerbs(access.grants,ts):"CRED";const canRemove=mayRemove(manager,verbsOf); // no access info: a host that gives none (useAppAccessInfo)
   const[targets,setTargets]=useState<Target[]>([]);const[err,setErr]=useState("");const[busy,setBusy]=useState("");
-  const[hand,setHand]=useState<string[]>([]);
+  const[hand,setHand]=useState<string[]>([]);const limit=useRef(0);
   // said: words to keep above any read error (a gone Remove's, T1941), never hidden by a reload; the hand-added sources only for a role that reads manual packages (T2029).
   const load=async(said="")=>{if(!manager||!natsClient)return;
-    const[t,h]=await Promise.allSettled([listTargets(natsClient),handAddedSbomSourcesFor(natsClient,verbsOf)]);
-    if(t.status==="fulfilled")setTargets(t.value);if(h.status==="fulfilled")setHand(h.value);
+    const[t,h]=await Promise.allSettled([readTargets(natsClient),handAddedSbomSourcesFor(natsClient,verbsOf)]);
+    if(t.status==="fulfilled"){setTargets(t.value.targets);limit.current=t.value.timeoutSec;}if(h.status==="fulfilled")setHand(h.value);
     setErr([said,...[t,h].map(x=>x.status==="rejected"?String(x.reason?.message||x.reason):"")].filter(Boolean).join("\n"));};
   useEffect(()=>{load();},[natsClient,manager]);
   const rows=useMemo(()=>{const m:Record<string,{file:string;at:string;src:string}>={};for(const su of sbomScans){const sb=sbomSource(su);if(!sb)continue;const at=String(metaByScan[su]?.scan_at||"");if(!m[sb.id]||at>m[sb.id].at)m[sb.id]={file:sb.file,at,src:su};}return m;},[sbomScans,metaByScan]);
@@ -1200,14 +1301,12 @@ function SbomTargets({natsClient,sbomScans,scanRows,metaByScan,onSelect,onCount,
   useEffect(()=>{onCount(ids.length);},[ids.length]);
   const[note,setNote]=useState("");const pending=removing(tabStore());const later=useRef<ReturnType<typeof setTimeout>|null>(null);
   useEffect(()=>()=>{if(later.current)clearTimeout(later.current);},[]);
-  // A Run scan waits (T1937, platform CC-108) for a scan row with another scan_xuid than the newest
-  // one when pressed, or a newer match; a forwarded request that times out is still running on the edge.
-  const[wait,setWait]=useState<Record<string,{sx:string;at:string}>>({});
-  useEffect(()=>{const done=Object.keys(wait).filter(id=>sbomScanEnded(wait[id],scanRows?.[id]?.scan_xuid||"",rows[id]?.at||""));
-    if(done.length)setWait(w=>{const n={...w};for(const id of done)delete n[id];return n;});},[wait,scanRows,rows]);
-  const scanNow=async(id:string)=>{const w={sx:scanRows?.[id]?.scan_xuid||"",at:rows[id]?.at||""};setBusy("scan"+id);setErr("");
-    try{await runScan(natsClient,id);setWait(x=>({...x,[id]:w}));}
-    catch(e:any){if(isForwardTimeout(e))setWait(x=>({...x,[id]:w}));else setErr(String(e?.message||e));}
+  // A card reads "Scanning…" while its scan runs, whoever started it (decision 0006); a forwarded request
+  // that times out is still running on the edge.
+  const{scanning,begin}=useContext(ScanCtx);
+  const scanNow=async(id:string)=>{const started=begin(id,limit.current);setBusy("scan"+id);setErr("");
+    try{await runScan(natsClient,id);started();}
+    catch(e:any){if(isForwardTimeout(e))started();else setErr(String(e?.message||e));}
     finally{setBusy("");}};
   const remove=async(id:string,name:string)=>{setBusy("remove"+id);setErr("");setNote("");
     try{await removeThenRead(natsClient,id,name,tabStore(),{page:()=>window.location.reload(),error:setErr,rows:onRemoved,lists:load,
@@ -1226,17 +1325,23 @@ function SbomTargets({natsClient,sbomScans,scanRows,metaByScan,onSelect,onCount,
       {ids.length===0&&<div style={{color:C.ts,fontSize:13}}>No SBOM uploaded yet.</div>}
       <div style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:14}}>
         {ids.map(id=>{const t=mine.find(x=>x.id===id);const r=rows[id];const name=t?.address?.document?.name||r?.file||handFile[id]||id;
-          const status=r?(r.at?`scanned ${r.at.slice(0,16).replace("T"," ")}`:"scanned"):t?"not matched yet":"";
-          return(<div key={id} data-testid={`sbom-target-${id}`} style={{background:C.surface,border:`1px solid ${C.bd}`,borderRadius:12,padding:16}}>
-            <div onClick={()=>r&&onSelect(r.src)} style={{fontSize:14,fontWeight:600,color:C.tp,cursor:r?"pointer":"default",wordBreak:"break-all"}}>{name}</div>
-            {status&&<div style={{fontSize:12,color:C.ts,marginTop:4}}>{status}</div>}
-            {wait[id]?<div data-testid="sbom-scanning" role="status" style={{fontSize:12,color:C.acc,marginTop:4}}>Scanning…</div>
+          const status=r?scannedWords(r.at):t?"not matched yet":"";
+          // The SBOM's own lines, under the counts on a scanned SBOM's card, alone on one not scanned yet.
+          const own=(<>
+            {status&&<div style={{fontSize:12,color:C.ts,marginTop:r?0:4}}>{status}</div>}
+            {scanning.has(id)?<div data-testid="sbom-scanning" role="status" style={{fontSize:12,color:C.acc,marginTop:4}}>Scanning…</div>
               :sbomScanFailure(scanRows?.[id])&&<div data-testid="sbom-scan-failed" role="status" style={{fontSize:12,color:C.dng,marginTop:4,overflowWrap:"anywhere"}}>{sbomScanFailure(scanRows?.[id])}</div>}
             {manager&&!t&&<div style={{fontSize:12,color:C.kev,marginTop:4}}>{pending[id]?"still being removed":r?"its target was removed; its findings are still here":"its target was removed; its packages added by hand are still here"}</div>}
             {manager&&(t||canRemove)&&<div style={{display:"flex",gap:8,marginTop:12}}>
-              {t&&<button style={btn} disabled={!!busy||!!wait[id]} onClick={()=>scanNow(id)}>{busy==="scan"+id?"Starting…":"Run scan"}</button>}
+              {t&&<button style={btn} disabled={!!busy||scanning.has(id)} onClick={()=>scanNow(id)}>{busy==="scan"+id?"Starting…":"Run scan"}</button>}
               {canRemove&&<button style={{...btn,color:C.dng}} disabled={!!busy} onClick={()=>{if(window.confirm(`Remove ${name}, its findings and the packages added to it by hand?`))remove(id,name);}}>{busy==="remove"+id?"Removing…":"Remove"}</button>}
             </div>}
+          </>);
+          // Scanned: a repository's card (R-005), its counts read from the newest scan of this SBOM.
+          if(r)return(<SourceCard key={id} scan={r.src} ctx={cardCtx} onSelect={onSelect} sbom={{name}} testId={`sbom-target-${id}`}>{own}</SourceCard>);
+          return(<div key={id} data-testid={`sbom-target-${id}`} style={{background:C.surface,border:`1px solid ${C.bd}`,borderRadius:12,padding:16}}>
+            <div style={{fontSize:14,fontWeight:600,color:C.tp,wordBreak:"break-all"}}>{name}</div>
+            {own}
           </div>);})}
       </div>
       {showRemoveRoles(manager,canRemove,ids.length)&&<div data-testid="uploaded-sboms-remove-roles" style={{color:C.tt,fontSize:12,marginTop:10}}>{REMOVE_ROLES}</div>}
@@ -1251,9 +1356,10 @@ function SbomTargets({natsClient,sbomScans,scanRows,metaByScan,onSelect,onCount,
 // upload back and opens it empty again (a new file input) instead of closing it, and shows a late
 // Save's notice (late) above the empty form.
 function AddSbom({natsClient,onSaved,standing}:{natsClient:any;onSaved:(late:boolean)=>void;standing?:boolean}){
-  const saved=useRef(onSaved);saved.current=onSaved;
+  const saved=useRef(onSaved);saved.current=onSaved;const{begin}=useContext(ScanCtx);
+  const limit=useRef(0);useEffect(()=>{readTargets(natsClient).then(x=>{limit.current=x.timeoutSec;},()=>{/* the usual limit */});},[natsClient]);
   const[st,setSt]=useState<AddSbomState>(()=>({open:false,file:null,upload:"",sent:0,err:"",saving:false,late:"",refused:0}));
-  const flow=useRef<AddSbomFlow|null>(null);if(!flow.current)flow.current=new AddSbomFlow(natsClient,setSt,(late)=>saved.current(late));
+  const flow=useRef<AddSbomFlow|null>(null);if(!flow.current)flow.current=new AddSbomFlow(natsClient,setSt,(late,id)=>{if(id)begin(id,limit.current)();saved.current(late);});
   const f=flow.current;
   useEffect(()=>()=>f.dispose(),[f]);
   useEffect(()=>{if(standing)f.open();},[f,standing]);
@@ -1276,7 +1382,7 @@ function AddSbom({natsClient,onSaved,standing}:{natsClient:any;onSaved:(late:boo
   </>);
 }
 
-function RepoList({natsClient,scanNames:allScans,pkgs,vulns,metaByScan,onSelect,connected,kev7Lookup,enisaLookup,epssLookup,analysers,onAddRepo,exWait,onRemoved}:{exWait:string;onRemoved:(gone?:string)=>void;onAddRepo:()=>void;scanNames:string[];pkgs:PkgRow[];vulns:VulnRow[];metaByScan:Record<string,MetaRow>;onSelect:(s:string)=>void;connected:boolean;kev7Lookup:Record<string,Kev7Row>;enisaLookup:Record<string,EnisaRow>;epssLookup:Record<string,EpssRow>;analysers:AnalyserData;natsClient:any;}){
+function RepoList({natsClient,scanNames:allScans,pkgs,vulns,metaByScan,onSelect,connected,kev7Lookup,enisaLookup,epssLookup,analysers,onAddRepo,exWait,onRemoved,arriving}:{arriving:Record<string,MetaRow>;exWait:string;onRemoved:(gone?:string)=>void;onAddRepo:()=>void;scanNames:string[];pkgs:PkgRow[];vulns:VulnRow[];metaByScan:Record<string,MetaRow>;onSelect:(s:string)=>void;connected:boolean;kev7Lookup:Record<string,Kev7Row>;enisaLookup:Record<string,EnisaRow>;epssLookup:Record<string,EpssRow>;analysers:AnalyserData;natsClient:any;}){
   const scanNames=useMemo(()=>allScans.filter(s=>!s.startsWith("sbom:")),[allScans]);const sbomScans=useMemo(()=>allScans.filter(s=>s.startsWith("sbom:")),[allScans]);
   // Uploaded SBOMs are counted, not rows: the list's entries (one per target id), else the distinct
   // ids the scan rows name (T1898).
@@ -1285,12 +1391,17 @@ function RepoList({natsClient,scanNames:allScans,pkgs,vulns,metaByScan,onSelect,
   const [query,setQuery]=useState("");
   const pkgIdToScan=useMemo(()=>{const m:Record<string,string>={};for(const p of pkgs)if(p.pkg_id&&p.source_url)m[p.pkg_id]=p.source_url;return m;},[pkgs]);
   const scanVulnCounts=useMemo(()=>{const m:Record<string,SevCounts>={};for(const v of vulns){const s=v.source_url||pkgIdToScan[v.pkg_id||""];if(!s)continue;const k=sevOf(v);m[s]=m[s]||{};m[s][k]=(m[s][k]||0)+1;}return m;},[vulns,pkgIdToScan]);
+  const cardCtx=useMemo<CardCtx>(()=>({pkgs,vulns,metaByScan,scanVulnCounts,pkgIdToScan,exWait,kev7Lookup,enisaLookup,epssLookup,analysers}),[pkgs,vulns,metaByScan,scanVulnCounts,pkgIdToScan,exWait,kev7Lookup,enisaLookup,epssLookup,analysers]);
   const [srcFilter,setSrcFilter]=useState<"all"|"repos"|"uploaded">("all");
+  // Repositories whose first scan is not all in yet: a card with "Scanning…" in place of the counts, in no count.
+  const firstScans=useMemo(()=>Object.keys(arriving).filter(s=>!s.startsWith("sbom:")).sort(),[arriving]);
+  const firstCtx=useMemo<CardCtx>(()=>({...cardCtx,metaByScan:arriving}),[cardCtx,arriving]);
   const access=useCanManageConnections();const read=useScanTargets(natsClient,access===true);
   // The list is not shown when the member may not change connections or the read failed: both say the unlisted line.
   const listNotice=addRepoNotice(access,read.targets?"":read.refused);
-  const noScans=sourcesNoScansLine({connected,scanned:scanNames.length,uploadedOnly:srcFilter==="uploaded",targets:listNotice?null:read.targets?read.targets.length:null,refused:listNotice==="roles"||listNotice==="error"});
-  const visibleScans=useMemo(()=>{const q=query.trim().toLowerCase();if(!q)return scanNames;return scanNames.filter(s=>{const m=metaByScan[s];const u=m?.source_url||s;return shortUrl(u).toLowerCase().includes(q)||repoName(u).toLowerCase().includes(q)||s.toLowerCase().includes(q);});},[scanNames,query,metaByScan]);
+  const noScans=sourcesNoScansLine({connected,scanned:scanNames.length+firstScans.length,uploadedOnly:srcFilter==="uploaded",targets:listNotice?null:read.targets?read.targets.length:null,refused:listNotice==="roles"||listNotice==="error"});
+  const matches=useCallback((s:string)=>{const q=query.trim().toLowerCase();const u=metaByScan[s]?.source_url||s;return !q||shortUrl(u).toLowerCase().includes(q)||repoName(u).toLowerCase().includes(q)||s.toLowerCase().includes(q);},[query,metaByScan]);
+  const visibleScans=useMemo(()=>scanNames.filter(matches),[scanNames,matches]);
   return(
     <div>
       <div style={{display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:12,marginBottom:20,flexWrap:"wrap"}}>
@@ -1305,46 +1416,59 @@ function RepoList({natsClient,scanNames:allScans,pkgs,vulns,metaByScan,onSelect,
       <div style={{display:"flex",gap:8,marginBottom:18,flexWrap:"wrap"}}>{(([["all","All",scanNames.length+upCount],["repos","Repositories",scanNames.length],["uploaded","Uploaded SBOMs",upCount]]) as [string,string,number][]).map(([k,lbl,n])=>{const on=srcFilter===k;return(<button key={k} onClick={()=>setSrcFilter(k as any)} style={{fontSize:12.5,padding:"6px 14px",borderRadius:999,cursor:"pointer",border:on?`1px solid ${C.acc}`:`1px solid ${C.bd}`,background:on?"rgba(91,157,255,0.14)":C.surface,color:on?C.acc:C.ts,fontWeight:500}}>{lbl} · {n}</button>);})}</div>
       {noScans&&<div data-testid="sources-no-scans" style={{padding:"40px 0",textAlign:"center",color:C.ts,fontSize:14}}>{noScans}</div>}
       <div style={{display:srcFilter==="uploaded"?"none":"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:14}}>
-        {visibleScans.map(scan=>{
+        {visibleScans.map(scan=><SourceCard key={scan} scan={scan} ctx={cardCtx} onSelect={onSelect}/>)}
+        {firstScans.filter(matches).map(scan=><SourceCard key={scan} scan={scan} ctx={firstCtx} onSelect={()=>{}} first/>)}
+      </div>
+      <div style={{display:srcFilter==="repos"?"none":"block"}}><SbomTargets natsClient={natsClient} sbomScans={sbomScans} scanRows={analysers.sbomScans} metaByScan={metaByScan} onSelect={onSelect} onCount={setListed} onRemoved={onRemoved} cardCtx={cardCtx}/></div>
+    </div>
+  );
+}
+
+// What a source's card reads, given once by RepoList to every card: a repository's and, since
+// 2026-12-22, a scanned uploaded SBOM's (UploadedSbom.md "A scanned SBOM's card is a repository's card", R-005).
+type CardCtx={pkgs:PkgRow[];vulns:VulnRow[];metaByScan:Record<string,MetaRow>;scanVulnCounts:Record<string,SevCounts>;pkgIdToScan:Record<string,string>;exWait:string;kev7Lookup:Record<string,Kev7Row>;enisaLookup:Record<string,EnisaRow>;epssLookup:Record<string,EpssRow>;analysers:AnalyserData;};
+// One source's card on Sources. A repository or image card names its URL under the GitHub mark; an
+// uploaded SBOM's (sbom) names its file under a document mark, has no analyser line (no code is
+// scanned), and takes its own lines and buttons as `children`, whose clicks do not open the detail view.
+function SourceCard({scan,ctx,onSelect,sbom,testId,children,first=false}:{first?:boolean;scan:string;ctx:CardCtx;onSelect:(s:string)=>void;sbom?:{name:string};testId?:string;children?:React.ReactNode;}){
+          const{pkgs,vulns,metaByScan,scanVulnCounts,pkgIdToScan,exWait,kev7Lookup,enisaLookup,epssLookup,analysers}=ctx;
           const myPkgs=pkgs.filter(p=>p.source_url===scan);const typeBreakdown:Record<string,number>={};for(const p of myPkgs){const t=p.type||"unknown";typeBreakdown[t]=(typeBreakdown[t]??0)+1;}
           const topTypes=Object.entries(typeBreakdown).sort((a,b)=>b[1]-a[1]).slice(0,4);const scanMeta=metaByScan[scan];const url=scanMeta?.source_url||scan;const urlType=scanMeta?.url_type||"";
-          const manualPkgCount=myPkgs.filter((p:any)=>String(p.pkg_id||"").startsWith("manual:")).length;const total=myPkgs.length;const totalRels=scanMeta?.total_rels?Number(scanMeta.total_rels):0;
+          const manualPkgCount=myPkgs.filter((p:any)=>String(p.pkg_id||"").startsWith("manual:")).length;const totalRels=scanMeta?.total_rels?Number(scanMeta.total_rels):0;
           const sevCounts2=scanVulnCounts[scan]||{};const liveVulnCount=SEV_ORDER.reduce((a,k)=>a+(sevCounts2[k]||0),0);
-          const expectedPkgs=scanMeta?.total_packages?Number(scanMeta.total_packages):0;const expectedVulns=scanMeta?.total_vulns?Number(scanMeta.total_vulns):0;const manualVulnCount=vulns.filter((v:any)=>String(v.pkg_id||"").startsWith("manual:")&&((v.source_url||pkgIdToScan[v.pkg_id||""])===scan)).length;const totalVulns2=liveVulnCount;
-          const fullyLoaded=!!scanMeta&&myPkgs.length>=expectedPkgs&&liveVulnCount>=expectedVulns;const um=notMatchedWords(scanMeta?.vuln_status);
+          const expectedPkgs=scanMeta?.total_packages?Number(scanMeta.total_packages):0;const expectedVulns=scanMeta?.total_vulns?Number(scanMeta.total_vulns):0;const manualVulnCount=vulns.filter((v:any)=>String(v.pkg_id||"").startsWith("manual:")&&((v.source_url||pkgIdToScan[v.pkg_id||""])===scan)).length;// The Metadata row's own totals, one row written once: never 0 packages beside the vulnerabilities of a late table (decision 0006).
+          const total=Math.max(myPkgs.length,expectedPkgs+manualPkgCount),totalVulns2=Math.max(liveVulnCount,expectedVulns+manualVulnCount);const running=useContext(ScanCtx).scanning.has(srcKey(url||scan));
+          const fullyLoaded=!!scanMeta&&!first,partial=!!scanMeta?.partial;const um=notMatchedWords(scanMeta?.vuln_status);
           const scanVulns=vulns.filter(v=>(v.source_url||pkgIdToScan[v.pkg_id||""])===scan);
           // Every CVE behind a row (cvesFrom, R-107, T2302): a GHSA row counts as its CVE, a CVE in two rows once.
           const scanEx=exploitedCves(scanVulns,kev7Lookup,enisaLookup);
           const kevCount2=myPkgs.length>0?scanEx.listed.size:0;
           // No count or "none known-exploited" while CISA KEV or ENISA EUVD is unavailable or unchecked, where one would show and the source has a CVE (R-108, T2212).
-          const cardWait=!!exWait&&fullyLoaded&&(kevCount2>0||!um)&&scanEx.cves.size>0;
+          const exLine=cardExploited({loaded:fullyLoaded,partial,wait:!!exWait,listed:kevCount2,cves:scanEx.cves.size,unmatched:!!um});
           const likely2=fullyLoaded?likelyExploitedCount(scanVulns,epssLookup,kev7Lookup,enisaLookup):0;
           // CI-workflow findings of this source (R-112), shown in brackets after the vulns count.
           const myPkgById:Record<string,PkgRow>={};for(const p of myPkgs)if(p.pkg_id)myPkgById[p.pkg_id]=p;
           const ci2=ciCounts(scanVulns,myPkgById);
           return(
-            <div key={scan} onClick={()=>onSelect(scan)} style={{background:C.surface,border:`1px solid ${C.bd}`,borderRadius:14,padding:18,cursor:"pointer",transition:"box-shadow 0.15s,border-color 0.15s,transform 0.1s"}} onMouseEnter={e=>{const t=e.currentTarget as HTMLDivElement;t.style.borderColor=C.acc;t.style.boxShadow="0 0 0 1px "+C.acc+",0 8px 24px rgba(0,0,0,0.45)";t.style.transform="translateY(-1px)";}} onMouseLeave={e=>{const t=e.currentTarget as HTMLDivElement;t.style.borderColor=C.bd;t.style.boxShadow="none";t.style.transform="none";}}>
+            <div data-testid={testId||"source-card"} onClick={first?undefined:()=>onSelect(scan)} style={{background:C.surface,border:`1px solid ${C.bd}`,borderRadius:14,padding:18,cursor:first?"default":"pointer",transition:"box-shadow 0.15s,border-color 0.15s,transform 0.1s"}} onMouseEnter={e=>{const t=e.currentTarget as HTMLDivElement;t.style.borderColor=C.acc;t.style.boxShadow="0 0 0 1px "+C.acc+",0 8px 24px rgba(0,0,0,0.45)";t.style.transform="translateY(-1px)";}} onMouseLeave={e=>{const t=e.currentTarget as HTMLDivElement;t.style.borderColor=C.bd;t.style.boxShadow="none";t.style.transform="none";}}>
               <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:11,gap:12}}>
                 <div style={{display:"flex",alignItems:"flex-start",gap:11,minWidth:0,flex:1}}>
-                  <svg width="21" height="21" viewBox="0 0 24 24" fill={C.ts} xmlns="http://www.w3.org/2000/svg" style={{display:"block",flexShrink:0,marginTop:1}}><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-                  <div style={{minWidth:0,flex:1}}><div style={{fontSize:14,color:C.tp,fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace"}} title={url}>{shortUrl(url)||scan||"—"}</div><span style={{fontSize:10,color:C.tt,letterSpacing:"0.06em"}}>{urlType?urlType.toUpperCase():"GITHUB"}</span></div>
+                  {sbom?<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke={C.ts} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{display:"block",flexShrink:0,marginTop:1}}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/></svg>
+                  :<svg width="21" height="21" viewBox="0 0 24 24" fill={C.ts} xmlns="http://www.w3.org/2000/svg" style={{display:"block",flexShrink:0,marginTop:1}}><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                  }<div style={{minWidth:0,flex:1}}><div style={{fontSize:14,color:C.tp,fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace"}} title={sbom?sbom.name:url}>{sbom?sbom.name:(shortUrl(url)||scan||"—")}</div><span style={{fontSize:10,color:C.tt,letterSpacing:"0.06em"}}>{sbom?"SBOM":urlType?urlType.toUpperCase():"GITHUB"}</span></div>
                 </div>
                 {fullyLoaded?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={C.tt} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M9 18l6-6-6-6"/></svg>:<span style={{fontSize:11,color:C.acc,display:"inline-flex",alignItems:"center",gap:5,flexShrink:0}}><span style={{width:12,height:12,border:"2px solid rgba(91,157,255,0.3)",borderTopColor:C.acc,borderRadius:"50%",display:"inline-block",animation:"spin 0.8s linear infinite"}}/>scanning</span>}
               </div>
-              <AnalyserLine st={analysers.status[scan]} scanSt={analysers.scans[scanKey(url||scan)]}/>
-              {cardWait&&<div data-testid="card-exploited-wait" title={exWait} style={{display:"flex",alignItems:"center",gap:7,background:"rgba(251,146,60,0.06)",border:`1px solid ${C.bd}`,borderRadius:8,padding:"7px 10px",marginBottom:12}}><FlameIcon size={15} color={C.tt}/><span style={{fontSize:12,color:C.tt}}>… actively exploited</span></div>}
-              {fullyLoaded&&!cardWait&&kevCount2>0&&<div style={{display:"flex",alignItems:"center",gap:7,background:"rgba(251,146,60,0.12)",border:"1px solid rgba(251,146,60,0.3)",borderRadius:8,padding:"7px 10px",marginBottom:12,animation:"dkglow 2.4s ease infinite"}}><FlameIcon size={15} color={C.kev}/><span style={{fontSize:12,color:"#fdba74",fontWeight:500}}>{kevCount2} actively exploited</span><LikelyTag n={likely2}/></div>}
-              {fullyLoaded&&!cardWait&&!um&&kevCount2===0&&<div style={{display:"flex",alignItems:"center",gap:7,background:"rgba(52,211,153,0.08)",border:"1px solid rgba(52,211,153,0.2)",borderRadius:8,padding:"7px 10px",marginBottom:12}}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={C.ok} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span style={{fontSize:12,color:"#6ee7b7"}}>none known-exploited</span><LikelyTag n={likely2}/></div>}
-              <div style={{fontSize:12,color:C.ts,marginBottom:12}}>{total} packages{manualPkgCount>0?` (${manualPkgCount} manual)`:""} · {totalRels} rels · <span title={um||undefined} style={{color:totalVulns2>0?C.dng:C.ts,fontWeight:500}}>{um?"vulnerabilities not matched yet":`${totalVulns2} vulns`}</span>{ci2.ci>0&&<span title={CI_COUNT_EXPLAIN}>{` (${ci2.ci} in CI workflows${ci2.nested?` · ${ci2.nested} not run in this repo`:""})`}</span>}</div>
-              {fullyLoaded?(<><div style={{borderTop:`1px solid ${C.bd}`,paddingTop:12,marginBottom:12}}><div style={{fontSize:10,color:C.tt,letterSpacing:"0.08em",marginBottom:9}}>VULNERABILITIES</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}><SevBadges counts={sevCounts2} unmatched={um}/></div></div><div style={{borderTop:`1px solid ${C.bd}`,paddingTop:12}}><div style={{fontSize:10,color:C.tt,letterSpacing:"0.08em",marginBottom:9}}>PACKAGE TYPES</div>{topTypes.length===0?<div style={{fontSize:13,color:C.tt}}>—</div>:<div style={{display:"flex",flexWrap:"wrap",gap:6}}>{topTypes.map(([t,n])=>{const col=typeColor(t);return<span key={t} style={{background:col+"22",color:col,border:"1px solid "+col+"44",borderRadius:6,padding:"4px 10px",fontSize:12,fontWeight:500,display:"inline-flex",alignItems:"center",gap:6}}><EcoIcon type={t} size={13} color={col}/>{t} <span style={{opacity:0.7}}>· {n}</span></span>;})}{Object.keys(typeBreakdown).length>4&&<span style={{color:C.ts,fontSize:12,padding:"4px 4px"}}>+{Object.keys(typeBreakdown).length-4} more</span>}</div>}</div></>):(<div style={{borderTop:`1px solid ${C.bd}`,paddingTop:12}}><div style={{fontSize:10,color:C.tt,letterSpacing:"0.08em",marginBottom:10}}>STREAMING SCAN DATA</div><div style={{display:"flex",flexDirection:"column",gap:9}}><div style={{position:"relative",height:6,borderRadius:3,background:"rgba(148,163,184,0.12)",overflow:"hidden"}}><span style={{position:"absolute",top:0,height:"100%",width:"40%",borderRadius:3,background:C.acc,animation:"dkslide 1.3s ease-in-out infinite"}}/></div><div style={{height:6,width:"60%",borderRadius:3,background:"rgba(148,163,184,0.12)"}}/></div></div>)}
-              <div style={{marginTop:14,paddingTop:12,borderTop:`1px solid ${C.bd}`,display:"flex",justifyContent:"flex-end"}}><span style={{fontSize:13,color:C.acc,fontWeight:500}}>View SBOM tree ›</span></div>
+              {!sbom&&<AnalyserLine st={analysers.status[scan]} scanSt={analysers.scans[scanKey(url||scan)]} running={running&&!first}/>}
+              {exLine==="wait"&&<div data-testid="card-exploited-wait" title={exWait} style={{display:"flex",alignItems:"center",gap:7,background:"rgba(251,146,60,0.06)",border:`1px solid ${C.bd}`,borderRadius:8,padding:"7px 10px",marginBottom:12}}><FlameIcon size={15} color={C.tt}/><span style={{fontSize:12,color:C.tt}}>… actively exploited</span></div>}
+              {exLine==="count"&&<div style={{display:"flex",alignItems:"center",gap:7,background:"rgba(251,146,60,0.12)",border:"1px solid rgba(251,146,60,0.3)",borderRadius:8,padding:"7px 10px",marginBottom:12,animation:"dkglow 2.4s ease infinite"}}><FlameIcon size={15} color={C.kev}/><span style={{fontSize:12,color:"#fdba74",fontWeight:500}}>{kevCount2} actively exploited</span><LikelyTag n={likely2}/></div>}
+              {exLine==="clear"&&<div style={{display:"flex",alignItems:"center",gap:7,background:"rgba(52,211,153,0.08)",border:"1px solid rgba(52,211,153,0.2)",borderRadius:8,padding:"7px 10px",marginBottom:12}}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={C.ok} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span style={{fontSize:12,color:"#6ee7b7"}}>none known-exploited</span><LikelyTag n={likely2}/></div>}
+              {first?<div style={{fontSize:12,color:C.ts,marginBottom:12}}>Scanning…</div>:<div style={{fontSize:12,color:C.ts,marginBottom:12}}>{total} packages{manualPkgCount>0?` (${manualPkgCount} manual)`:""} · {totalRels} rels · <span title={um||undefined} style={{color:totalVulns2>0?C.dng:C.ts,fontWeight:500}}>{um?"vulnerabilities not matched yet":`${totalVulns2} vulns`}</span>{ci2.ci>0&&<span title={CI_COUNT_EXPLAIN}>{` (${ci2.ci} in CI workflows${ci2.nested?` · ${ci2.nested} not run in this repo`:""})`}</span>}</div>}
+              {fullyLoaded?(<><div style={{borderTop:`1px solid ${C.bd}`,paddingTop:12,marginBottom:12}}><div style={{fontSize:10,color:C.tt,letterSpacing:"0.08em",marginBottom:9}}>VULNERABILITIES</div><div style={{display:"flex",flexWrap:"wrap",gap:6}}>{cardNoClean(partial,liveVulnCount)?<div style={{fontSize:13,color:C.tt}}>—</div>:<SevBadges counts={sevCounts2} unmatched={um}/>}</div></div><div style={{borderTop:`1px solid ${C.bd}`,paddingTop:12}}><div style={{fontSize:10,color:C.tt,letterSpacing:"0.08em",marginBottom:9}}>PACKAGE TYPES</div>{topTypes.length===0?<div style={{fontSize:13,color:C.tt}}>—</div>:<div style={{display:"flex",flexWrap:"wrap",gap:6}}>{topTypes.map(([t,n])=>{const col=typeColor(t);return<span key={t} style={{background:col+"22",color:col,border:"1px solid "+col+"44",borderRadius:6,padding:"4px 10px",fontSize:12,fontWeight:500,display:"inline-flex",alignItems:"center",gap:6}}><EcoIcon type={t} size={13} color={col}/>{t} <span style={{opacity:0.7}}>· {n}</span></span>;})}{Object.keys(typeBreakdown).length>4&&<span style={{color:C.ts,fontSize:12,padding:"4px 4px"}}>+{Object.keys(typeBreakdown).length-4} more</span>}</div>}</div></>):(<div style={{borderTop:`1px solid ${C.bd}`,paddingTop:12}}><div style={{fontSize:10,color:C.tt,letterSpacing:"0.08em",marginBottom:10}}>STREAMING SCAN DATA</div><div style={{display:"flex",flexDirection:"column",gap:9}}><div style={{position:"relative",height:6,borderRadius:3,background:"rgba(148,163,184,0.12)",overflow:"hidden"}}><span style={{position:"absolute",top:0,height:"100%",width:"40%",borderRadius:3,background:C.acc,animation:"dkslide 1.3s ease-in-out infinite"}}/></div><div style={{height:6,width:"60%",borderRadius:3,background:"rgba(148,163,184,0.12)"}}/></div></div>)}
+              {children&&<div onClick={e=>e.stopPropagation()} style={{marginTop:12,cursor:"default"}}>{children}</div>}
+              {!first&&<div style={{marginTop:14,paddingTop:12,borderTop:`1px solid ${C.bd}`,display:"flex",justifyContent:"flex-end"}}><span style={{fontSize:13,color:C.acc,fontWeight:500}}>View SBOM tree ›</span></div>}
             </div>
           );
-        })}
-      </div>
-      <div style={{display:srcFilter==="repos"?"none":"block"}}><SbomTargets natsClient={natsClient} sbomScans={sbomScans} scanRows={analysers.sbomScans} metaByScan={metaByScan} onSelect={onSelect} onCount={setListed} onRemoved={onRemoved}/></div>
-    </div>
-  );
 }
 
 // ── Tree ──────────────────────────────────────────────────────────
@@ -1533,7 +1657,7 @@ function RepoDetail({scan,onBack,pkgs,rels,vulns,metaByScan,updatedAt,kev7Lookup
         <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:18,gap:16}}>
           <div style={{minWidth:0,flex:1}}>
             <div style={{fontSize:20,fontWeight:600,color:C.tp,fontFamily:"ui-monospace,SFMono-Regular,Menlo,monospace",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",marginBottom:10}}>{url||"—"}</div>
-            <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6}}>{urlType&&urlType!=="—"&&<span style={{background:"rgba(91,157,255,0.15)",color:"#93c5fd",fontSize:11,fontWeight:600,padding:"4px 10px",borderRadius:6,textTransform:"uppercase",letterSpacing:"0.06em",border:"1px solid rgba(91,157,255,0.3)"}}>{urlType}</span>}<SevBadges counts={scanSev} unmatched={notMatchedWords(meta?.vuln_status)}/><CiCountTag vulns={myVulns} pkgById={pkgById}/></div>
+            <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6}}>{urlType&&urlType!=="—"&&<span style={{background:"rgba(91,157,255,0.15)",color:"#93c5fd",fontSize:11,fontWeight:600,padding:"4px 10px",borderRadius:6,textTransform:"uppercase",letterSpacing:"0.06em",border:"1px solid rgba(91,157,255,0.3)"}}>{urlType}</span>}{cardNoClean(!!meta?.partial,myVulns.length)?null:<SevBadges counts={scanSev} unmatched={notMatchedWords(meta?.vuln_status)}/>}<CiCountTag vulns={myVulns} pkgById={pkgById}/></div>
           </div>
           <div style={{textAlign:"right",flexShrink:0}}>
             <div style={{display:"inline-flex",alignItems:"center",gap:7,fontSize:12,color:C.ok,fontWeight:500,background:"rgba(52,211,153,0.12)",border:"1px solid rgba(52,211,153,0.25)",padding:"5px 11px",borderRadius:999}}><span style={{width:7,height:7,borderRadius:"50%",background:C.ok,animation:"dkpulse 1.8s ease infinite"}}/>Live</div>
@@ -1543,7 +1667,7 @@ function RepoDetail({scan,onBack,pkgs,rels,vulns,metaByScan,updatedAt,kev7Lookup
         {detailWait&&<div data-testid="detail-exploited-wait" title={exWait} style={{display:"flex",alignItems:"center",gap:8,background:"rgba(251,146,60,0.06)",border:`1px solid ${C.bd}`,borderRadius:8,padding:"9px 12px",marginBottom:16}}><FlameIcon size={16} color={C.tt}/><span style={{fontSize:13,color:C.tt}}>… actively exploited</span></div>}
         {!detailWait&&kevVulns.length>0&&<div style={{display:"flex",alignItems:"center",gap:8,background:"rgba(251,146,60,0.12)",border:"1px solid rgba(251,146,60,0.3)",borderRadius:8,padding:"9px 12px",marginBottom:16}}><FlameIcon size={16} color={C.kev}/><span style={{fontSize:13,color:"#fdba74",fontWeight:500}}>{kevCveCount} actively exploited</span><span style={{fontSize:12,color:C.tt}}>· CISA KEV / ENISA KEV</span></div>}
         <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",borderTop:`1px solid ${C.bd}`,paddingTop:18}}>
-          {[["Packages",String(total),undefined],["Relationships",String(totalRels2),undefined],["Vulns",String(totalVulns3),totalVulns3>0?C.dng:undefined],["KEV/ENISA",exWait?"…":String(kevCveCount),!exWait&&kevCveCount>0?C.kev:undefined]].map(([label,value,accent],i)=>(
+          {[["Packages",sourceTotal(!!meta?.partial,total,meta?.total_packages),undefined],["Relationships",sourceTotal(!!meta?.partial,totalRels2),undefined],["Vulns",sourceTotal(!!meta?.partial,totalVulns3,meta?.total_vulns),totalVulns3>0||(meta?.partial&&Number(meta.total_vulns)>0)?C.dng:undefined],["KEV/ENISA",exploitedTile({wait:!!exWait,partial:!!meta?.partial,count:kevCveCount}),!exWait&&kevCveCount>0?C.kev:undefined]].map(([label,value,accent],i)=>(
             <div key={i} style={{padding:"0 16px",borderLeft:i>0?`1px solid ${C.bd}`:"none",minWidth:0}}>
               <div style={{fontSize:11,color:C.tt,fontWeight:500,textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:6}}>{label}</div>
               <div style={{fontSize:18,fontWeight:600,color:accent||C.tp,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}}>{value}</div>
@@ -1551,6 +1675,7 @@ function RepoDetail({scan,onBack,pkgs,rels,vulns,metaByScan,updatedAt,kev7Lookup
           ))}
         </div>
       </div>
+      {meta?.partial&&<div role="status" data-testid="detail-rows-missing" style={{fontSize:13,color:C.ts,margin:"0 0 12px"}}>{ROWS_MISSING}</div>}
       <div style={{background:C.surface,border:`1px solid ${C.bd}`,borderRadius:14,overflow:"hidden"}}>
         <div style={{display:"flex",borderBottom:`1px solid ${C.bd}`,alignItems:"center",justifyContent:"space-between",background:C.surface2}}>
           <div style={{display:"flex",padding:"4px 4px 0 4px"}}>{(["tree","packages","vulns","ai","usage","ansible"] as const).map(t=>{const active=tab===t;const lbl=t==="vulns"?"vulnerabilities":t==="ai"?anLabel("ai-models"):t==="usage"?anLabel("python-usage"):t==="ansible"?anLabel("ansible"):t;return<button key={t} onClick={()=>setTab(t)} style={{padding:"12px 22px",border:"none",background:active?C.surface:"transparent",fontSize:13.5,fontWeight:500,cursor:"pointer",color:active?C.acc:C.ts,borderRadius:"8px 8px 0 0",borderBottom:active?`2px solid ${C.acc}`:"2px solid transparent",marginBottom:-1,textTransform:(t==="ai"||t==="usage"||t==="ansible")?"none":"capitalize"}}>{lbl}</button>;})}</div>
@@ -1569,7 +1694,7 @@ function RepoDetail({scan,onBack,pkgs,rels,vulns,metaByScan,updatedAt,kev7Lookup
 {false&&tab==="packages"&&Object.keys(findingsByPkg).length>0&&(<div style={{margin:"12px 0",padding:"12px 14px",background:"rgba(248,113,113,0.05)",border:"1px solid rgba(248,113,113,0.25)",borderRadius:8}}><div style={{fontSize:11,color:C.tt,letterSpacing:"0.08em",marginBottom:10}}>MATCHED VULNERABILITIES</div>{Object.entries(findingsByPkg).map(([pid,fs])=>(<div key={pid} style={{marginBottom:12}}><div style={{fontSize:13,fontWeight:600,color:C.tp,marginBottom:6}}>{pkgById[pid]?.name||pid}{pkgById[pid]?.version?<span style={{color:C.ts,fontFamily:"monospace",fontSize:12,fontWeight:400,marginLeft:8}}>{pkgById[pid].version}</span>:null}</div>{(fs as any[]).length===0?<div style={{fontSize:12,color:C.ok}}>No known vulnerabilities</div>:<div style={{display:"flex",flexDirection:"column",gap:5}}>{(fs as any[]).map((f,i)=>{const cve=String(f.cve_id||"").toUpperCase();const ep=vulnEnrich.epss[cve]||epssLookup[cve];const kev=vulnEnrich.kev[cve]||kev7Lookup[cve];const sc=ep?.epss_score??ep?.epss;return(<div key={i} style={{display:"flex",alignItems:"center",gap:12,fontSize:12}}><span style={{fontFamily:"monospace",color:C.acc,minWidth:130}}>{f.cve_id||"—"}</span><span style={{color:C.ts,minWidth:64}}>{f.severity||"—"}</span><span style={{color:C.tt}}>CVSS {f.cvss_score||"—"}</span><span style={{color:C.tt}}>EPSS {sc!=null&&sc!==""?(typeof sc==="number"?sc.toFixed(3):sc):"—"}</span>{kev?<span style={{color:C.kev,fontWeight:600}}>KEV</span>:null}</div>);})}</div>}</div>))}</div>)}{false&&tab==="packages"&&manualPkgs.length>0&&(<div style={{margin:"4px 0 12px",padding:"10px 14px",background:"rgba(91,157,255,0.06)",border:"1px solid rgba(91,157,255,0.25)",borderRadius:8}}><div style={{fontSize:10,color:C.tt,letterSpacing:"0.08em",marginBottom:8}}>MANUAL PACKAGES · {manualPkgs.length}</div><div style={{display:"flex",flexDirection:"column",gap:7}}>{manualPkgs.map(p=>(<div key={p.pkg_id} style={{display:"flex",alignItems:"center",gap:10,fontSize:13}}><span style={{fontWeight:500,color:C.tp}}>{p.name||"—"}</span><span style={{color:C.ts,fontFamily:"monospace",fontSize:12}}>{p.version||"—"}</span>{p.type&&<span style={{color:C.tt,fontSize:11}}>{p.type}</span>}<span style={{marginLeft:"auto",display:"flex",gap:6}}><button onClick={()=>{setManualMsg("");setModal({mode:"edit",pkg_id:p.pkg_id||"",name:p.name||"",version:p.version||"",type:p.type||"",language:p.language||"",location:p.location||""});}} style={btnSmall}>Edit</button><button onClick={async()=>{if(typeof window!=="undefined"&&!window.confirm("Delete "+(p.name||p.pkg_id)+"?"))return;let res:any;try{res=await natsClient.deleteRecord({tablespaceXUID:MANUAL_TS,row:{pkg_id:p.pkg_id}});}catch(err:any){res={status:"error",message:String(err&&err.message||err)};}if(res&&res.status==="success"){await graphDelete(p.pkg_id||"");loadManual();_manualRefresh?.();}else setManualMsg((res&&res.message)||"Delete failed");}} style={{...btnSmall,color:"#fca5a5",borderColor:"rgba(248,113,113,0.4)"}}>Delete</button></span></div>))}</div></div>)}
         {tab==="tree"&&(myPkgs.length===0?<div style={{padding:"40px 0",textAlign:"center",color:C.ts,fontSize:14}}>Waiting for live data…</div>:<div><TreeRow node={tree} depth={0} expanded={expanded} toggle={toggle}/></div>)}
         {tab==="packages"&&(<div style={{padding:"4px 0"}}>{(filteredPkgs.length===0&&!(modal&&modal.mode==="add"))?<div style={{padding:"40px 0",textAlign:"center",color:C.ts,fontSize:14}}>{myPkgs.length===0?"Waiting for live data…":"No packages match the filter."}</div>:<table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}><thead><tr style={{borderBottom:`1px solid ${C.bd}`}}>{["Name","Version","Type","Language","Vulns","Location","Source"].map(h=><th key={h} style={{textAlign:"left",padding:"10px 14px",color:C.ts,fontWeight:500,fontSize:12}}>{h}</th>)}</tr></thead><tbody>{modal&&modal.mode==="add"&&(<tr style={{borderBottom:`1px solid ${C.bd}`,background:"rgba(91,157,255,0.08)"}}><td style={{padding:"6px 10px"}}><input autoFocus value={modal.name} onChange={e=>{const v=e.target.value;setModal(m=>m?{...m,name:v}:m);}} placeholder="name *" style={{width:"100%",boxSizing:"border-box",fontSize:12,padding:"6px 8px",border:"1px solid "+C.bd,borderRadius:6,background:C.surface2,color:C.tp,outline:"none"}}/></td><td style={{padding:"6px 10px"}}><input value={modal.version} onChange={e=>{const v=e.target.value;setModal(m=>m?{...m,version:v}:m);}} placeholder="version" style={{width:"100%",boxSizing:"border-box",fontSize:12,padding:"6px 8px",border:"1px solid "+C.bd,borderRadius:6,background:C.surface2,color:C.tp,outline:"none"}}/></td><td style={{padding:"6px 10px"}}><input value={modal.type} onChange={e=>{const v=e.target.value;setModal(m=>m?{...m,type:v}:m);}} placeholder="type" style={{width:"100%",boxSizing:"border-box",fontSize:12,padding:"6px 8px",border:"1px solid "+C.bd,borderRadius:6,background:C.surface2,color:C.tp,outline:"none"}}/></td><td style={{padding:"6px 10px"}}><input value={modal.language} onChange={e=>{const v=e.target.value;setModal(m=>m?{...m,language:v}:m);}} placeholder="language" style={{width:"100%",boxSizing:"border-box",fontSize:12,padding:"6px 8px",border:"1px solid "+C.bd,borderRadius:6,background:C.surface2,color:C.tp,outline:"none"}}/></td><td style={{padding:"6px 10px",color:C.tt,fontSize:11}}>—</td><td style={{padding:"6px 10px"}}><input value={modal.location} onChange={e=>{const v=e.target.value;setModal(m=>m?{...m,location:v}:m);}} placeholder="location" style={{width:"100%",boxSizing:"border-box",fontSize:12,padding:"6px 8px",border:"1px solid "+C.bd,borderRadius:6,background:C.surface2,color:C.tp,outline:"none"}}/></td><td style={{padding:"6px 10px",whiteSpace:"nowrap"}}><span style={{display:"inline-flex",gap:6,alignItems:"center"}}><button disabled={saving} onClick={async()=>{const m=modal;if(!m)return;if(!m.name.trim()){setManualMsg("Name is required");return;}setSaving(true);setManualMsg("");const pid="manual:"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const row={pkg_id:pid,name:m.name.trim(),version:m.version.trim(),type:m.type.trim()||"manual",language:m.language.trim(),location:m.location.trim(),source_url:scan};let res:any;try{res=await natsClient.createRecord({tablespaceXUID:MANUAL_TS,row});}catch(err:any){res={status:"error",message:String(err&&err.message||err)};}setSaving(false);if(res&&res.status==="success"){await graphProject("add",row);setModal(null);loadManual();_manualRefresh?.();}else{setManualMsg((res&&res.message)||"Write failed");}}} style={{...btnSmall,background:C.acc,color:"#fff",borderColor:C.acc,fontWeight:600}}>{saving?"…":"Add"}</button><button disabled={saving} onClick={()=>{setModal(null);setManualMsg("");}} style={btnSmall}>Cancel</button>{manualMsg&&<span style={{color:C.dng,fontSize:11}}>{manualMsg}</span>}</span></td></tr>)}{filteredPkgs.slice(0,5000).map((p,i)=>{const col=typeColor(p.type||"unknown");const pvs=vulnsByPkg[p.pkg_id||""]||[];const mfnd=findingsByPkg[p.pkg_id||""]||[];const pvc:SevCounts={};for(const v of pvs){const k=sevOf(v);pvc[k]=(pvc[k]||0)+1;}for(const f of mfnd){const sk=String(f.severity||"").toLowerCase();if(sk)pvc[sk as SevKey]=(pvc[sk as SevKey]||0)+1;}return<tr key={i} style={{borderBottom:`1px solid ${C.bd}`}}><td style={{padding:"10px 14px",color:C.tp,fontWeight:500}}>{p.name||"—"}</td><td style={{padding:"10px 14px",color:C.ts,fontFamily:"monospace",fontSize:12}}>{p.version||"—"}</td><td style={{padding:"10px 14px"}}>{p.type?<span style={{background:col+"22",color:col,border:"1px solid "+col+"44",borderRadius:4,padding:"2px 8px",fontSize:11,fontWeight:500,display:"inline-flex",alignItems:"center",gap:5}}><EcoIcon type={p.type} size={11} color={col}/>{p.type}</span>:"—"}<CiTag ctx={ciContext(p)}/></td><td style={{padding:"10px 14px",color:C.ts,fontSize:12}}>{p.language||"—"}</td><td style={{padding:"10px 14px"}}><div style={{display:"flex",gap:4,flexWrap:"wrap"}}>{(pvs.length>0||mfnd.length>0)?<SevBadges counts={pvc} compact/>:<span style={{color:C.tt,fontSize:12}}>—</span>}</div></td><td style={{padding:"10px 14px",color:C.tt,fontSize:11,fontFamily:"monospace",maxWidth:240,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.location||"—"}</td><td style={{padding:"10px 14px"}}>{manualIds.has(p.pkg_id||"")?<span style={{display:"flex",gap:6}}><button onClick={()=>{setManualMsg("");setModal({mode:"edit",pkg_id:p.pkg_id||"",name:p.name||"",version:p.version||"",type:p.type||"",language:p.language||"",location:p.location||""});}} style={btnSmall}>Edit</button><button onClick={async()=>{if(typeof window!=="undefined"&&!window.confirm("Delete "+(p.name||p.pkg_id)+"?"))return;let res:any;try{res=await natsClient.deleteRecord({tablespaceXUID:MANUAL_TS,row:{pkg_id:p.pkg_id}});}catch(err:any){res={status:"error",message:String(err&&err.message||err)};}if(res&&res.status==="success"){await graphDelete(p.pkg_id||"");loadManual();_manualRefresh?.();}else setManualMsg((res&&res.message)||"Delete failed");}} style={{...btnSmall,color:"#fca5a5",borderColor:"rgba(248,113,113,0.4)"}}>Delete</button></span>:<span style={{color:C.tt,fontSize:11,letterSpacing:"0.05em"}}>scanned</span>}</td></tr>;})}</tbody></table>}</div>)}
-        {tab==="vulns"&&(<div style={{padding:"4px 0"}}>{filteredVulns.length===0?<div style={{padding:"40px 0",textAlign:"center",color:C.ts,fontSize:14}}>{myVulns.length===0?(notMatchedWords(meta?.vuln_status)||"No vulnerabilities found in this scan."):"No vulnerabilities match the filter."}</div>:<table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}><thead><tr style={{borderBottom:`1px solid ${C.bd}`}}>{["CVE","Severity","EPSS","CISA KEV","ENISA","Package","Fix","Description"].map(h=><th key={h} style={{textAlign:"left",padding:"10px 14px",color:C.ts,fontWeight:500,fontSize:12}}>{h}</th>)}</tr></thead><tbody>{filteredVulns.slice(0,5000).map((v,i)=>{const p=pkgById[v.pkg_id||""];const sty=SEV_STYLE[sevOf(v)];const cid=(v.cve||v.vulnerability_id||"").toUpperCase();const cs=cvesFrom(v);const k7=listedRow(cs,kev7Lookup),en=listedRow(cs,enisaLookup),ep=topEpssRow(cs,epssLookup);const epssVal=ep?.epss_score||en?.epss;const vid=v.cve||v.vulnerability_id||"";const rk=String(v.pkg_id||"")+"|"+cid+"|"+i;const open=openV===rk;return<Fragment key={rk}><tr onClick={()=>setOpenV(open?null:rk)} style={{borderBottom:`1px solid ${C.bd}`,background:(k7||en)?"rgba(251,146,60,0.04)":"transparent",cursor:"pointer"}}><td style={{padding:"10px 14px",color:C.tp,fontFamily:"monospace",fontSize:12,fontWeight:500,whiteSpace:"nowrap"}}><RowChevron open={open}/><VulnIdLink id={vid} refs={refUrls(v)}/></td><td style={{padding:"10px 14px"}}><span style={{background:sty.solid,color:sty.solidText,fontSize:10,fontWeight:600,padding:"2px 7px",borderRadius:4,letterSpacing:"0.03em"}}>{sty.label}{v.score?" · "+v.score:""}</span></td><td style={{padding:"10px 14px"}}>{epssVal?(()=>{const sc=parseFloat(epssVal);const col=sc>=0.5?"#ff4d6d":sc>=0.1?"#ff8c42":"#4cc9f0";const pl=ep?.percentile?parseFloat(ep.percentile):NaN;return<span style={{fontFamily:"monospace",fontSize:12,color:col,fontWeight:600,display:"inline-flex",alignItems:"baseline",gap:5}} title="EPSS score (0-1) · percentile">{sc.toFixed(5)}{!isNaN(pl)&&<span style={{color:C.tt,fontWeight:500,fontSize:11}}>({(pl*100).toFixed(1)}%)</span>}</span>;})():<span style={{color:C.tt,fontSize:12}}>—</span>}</td><td style={{padding:"10px 14px"}}>{k7?<span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgba(251,146,60,0.15)",color:"#fdba74",fontSize:11,fontWeight:600,padding:"2px 7px",borderRadius:4,border:"1px solid rgba(251,146,60,0.4)"}}><FlameIcon size={10} color="#fb923c"/>Yes</span>:<span style={{color:C.tt,fontSize:12}}>—</span>}</td><td style={{padding:"10px 14px"}}>{en?<span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgba(167,139,250,0.15)",color:"#c4b5fd",fontSize:11,fontWeight:600,padding:"2px 7px",borderRadius:4,border:"1px solid rgba(167,139,250,0.4)"}} title={en.euvd_id?`ENISA · ${en.euvd_id}`:"ENISA KEV"}>Yes{en.exploited_since?" ⚡":""}</span>:<span style={{color:C.tt,fontSize:12}}>—</span>}</td><td style={{padding:"10px 14px",color:C.tp}}>{p?`${p.name} ${p.version?"@"+p.version:""}`:v.pkg_id}<CiTag ctx={ciContext(p)}/></td><td style={{padding:"10px 14px",color:v.fixed_version?"#6ee7b7":C.tt,fontSize:12,fontFamily:"monospace"}}>{v.fixed_version||"—"}</td><td style={{padding:"10px 14px",color:C.ts,fontSize:12,maxWidth:280,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}} title={v.description}>{v.description||"—"}</td></tr>{open&&<tr style={{borderBottom:`1px solid ${C.bd}`}}><td colSpan={8} style={{padding:0}}><VulnDetail id={vid} refs={refUrls(v)} location={p?.location} ci={ciContext(p)}/></td></tr>}</Fragment>;})}</tbody></table>}</div>)}
+        {tab==="vulns"&&(<div style={{padding:"4px 0"}}>{filteredVulns.length===0?<div style={{padding:"40px 0",textAlign:"center",color:C.ts,fontSize:14}}>{myVulns.length===0?noVulnsWords(notMatchedWords(meta?.vuln_status),!!meta?.partial):"No vulnerabilities match the filter."}</div>:<table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}><thead><tr style={{borderBottom:`1px solid ${C.bd}`}}>{["CVE","Severity","EPSS","CISA KEV","ENISA","Package","Fix","Description"].map(h=><th key={h} style={{textAlign:"left",padding:"10px 14px",color:C.ts,fontWeight:500,fontSize:12}}>{h}</th>)}</tr></thead><tbody>{filteredVulns.slice(0,5000).map((v,i)=>{const p=pkgById[v.pkg_id||""];const sty=SEV_STYLE[sevOf(v)];const cid=(v.cve||v.vulnerability_id||"").toUpperCase();const cs=cvesFrom(v);const k7=listedRow(cs,kev7Lookup),en=listedRow(cs,enisaLookup),ep=topEpssRow(cs,epssLookup);const epssVal=ep?.epss_score||en?.epss;const vid=v.cve||v.vulnerability_id||"";const rk=String(v.pkg_id||"")+"|"+cid+"|"+i;const open=openV===rk;return<Fragment key={rk}><tr onClick={()=>setOpenV(open?null:rk)} style={{borderBottom:`1px solid ${C.bd}`,background:(k7||en)?"rgba(251,146,60,0.04)":"transparent",cursor:"pointer"}}><td style={{padding:"10px 14px",color:C.tp,fontFamily:"monospace",fontSize:12,fontWeight:500,whiteSpace:"nowrap"}}><RowChevron open={open}/><VulnIdLink id={vid} refs={refUrls(v)}/></td><td style={{padding:"10px 14px"}}><span style={{background:sty.solid,color:sty.solidText,fontSize:10,fontWeight:600,padding:"2px 7px",borderRadius:4,letterSpacing:"0.03em"}}>{sty.label}{v.score?" · "+v.score:""}</span></td><td style={{padding:"10px 14px"}}>{epssVal?(()=>{const sc=parseFloat(epssVal);const col=sc>=0.5?"#ff4d6d":sc>=0.1?"#ff8c42":"#4cc9f0";const pl=ep?.percentile?parseFloat(ep.percentile):NaN;return<span style={{fontFamily:"monospace",fontSize:12,color:col,fontWeight:600,display:"inline-flex",alignItems:"baseline",gap:5}} title="EPSS score (0-1) · percentile">{sc.toFixed(5)}{!isNaN(pl)&&<span style={{color:C.tt,fontWeight:500,fontSize:11}}>({(pl*100).toFixed(1)}%)</span>}</span>;})():<span style={{color:C.tt,fontSize:12}}>—</span>}</td><td style={{padding:"10px 14px"}}>{k7?<span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgba(251,146,60,0.15)",color:"#fdba74",fontSize:11,fontWeight:600,padding:"2px 7px",borderRadius:4,border:"1px solid rgba(251,146,60,0.4)"}}><FlameIcon size={10} color="#fb923c"/>Yes</span>:<span style={{color:C.tt,fontSize:12}}>—</span>}</td><td style={{padding:"10px 14px"}}>{en?<span style={{display:"inline-flex",alignItems:"center",gap:4,background:"rgba(167,139,250,0.15)",color:"#c4b5fd",fontSize:11,fontWeight:600,padding:"2px 7px",borderRadius:4,border:"1px solid rgba(167,139,250,0.4)"}} title={en.euvd_id?`ENISA · ${en.euvd_id}`:"ENISA KEV"}>Yes{en.exploited_since?" ⚡":""}</span>:<span style={{color:C.tt,fontSize:12}}>—</span>}</td><td style={{padding:"10px 14px",color:C.tp}}>{p?`${p.name} ${p.version?"@"+p.version:""}`:v.pkg_id}<CiTag ctx={ciContext(p)}/></td><td style={{padding:"10px 14px",color:v.fixed_version?"#6ee7b7":C.tt,fontSize:12,fontFamily:"monospace"}}>{v.fixed_version||"—"}</td><td style={{padding:"10px 14px",color:C.ts,fontSize:12,maxWidth:280,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}} title={v.description}>{v.description||"—"}</td></tr>{open&&<tr style={{borderBottom:`1px solid ${C.bd}`}}><td colSpan={8} style={{padding:0}}><VulnDetail id={vid} refs={refUrls(v)} location={p?.location} ci={ciContext(p)}/></td></tr>}</Fragment>;})}</tbody></table>}</div>)}
         {tab==="ai"&&<AnTabBody st={anSt["ai-models"]}>{anHead("MODELS")}<ModelsTable models={forScan(analysers.models)}/>{anHead("AI MODEL FINDINGS")}<FindingsTable findings={forScan(analysers.aiFindings)} empty="No AI model findings."/></AnTabBody>}
         {tab==="usage"&&<AnTabBody st={anSt["python-usage"]}><UsageTable rows={forScan(analysers.usage)}/></AnTabBody>}
         {tab==="ansible"&&<AnTabBody st={anSt["ansible"]}>{anHead("MODULES")}<AnsibleTable deps={forScan(analysers.ansibleDeps)}/>{anHead("ANSIBLE FINDINGS")}<FindingsTable findings={forScan(analysers.ansibleFindings)} empty="No Ansible findings."/></AnTabBody>}
@@ -2068,7 +2193,7 @@ function FeedsPage({natsClient,vulns,kev7Lookup,enisaLookup,epssLookup}:{natsCli
     {key:"epss",name:"EPSS",ts:EPSS_TS,source:"FIRST.org · epss.cyentia.com",cadence:"daily",staleH:36},
     {key:"kev",name:"CISA KEV",ts:KEV7_TS,source:"CISA",cadence:"as-published",staleH:720},
     {key:"enisa",name:"ENISA EUVD",ts:ENISA_TS,source:"ENISA · euvdservices.enisa.europa.eu",cadence:"weekly",staleH:192},
-    {key:"vuln",name:"Grype findings",ts:"t3c03a3c951b94ab3b042a1b57a419893",source:"Grype · NVD + GHSA",cadence:"on scan",staleH:8760,rowsOverride:867585},
+    {key:"vuln",name:"Grype findings",ts:GRYPE_DB_TS,source:"Grype · NVD + GHSA",cadence:"daily",staleH:GRYPE_DB_FRESH_H},
   ];
   const PLANNED=[
     {name:"OSV.dev",note:"PyPI · RustSec · Go vuln.go.dev ecosystems not in the Grype DB"},
@@ -2079,6 +2204,7 @@ function FeedsPage({natsClient,vulns,kev7Lookup,enisaLookup,epssLookup}:{natsCli
   const[counts,setCounts]=useState<Record<string,number|null>>({});
   const[fresh,setFresh]=useState<Record<string,number|null>>({});
   const[readErr,setReadErr]=useState<Record<string,string>>({});
+  const[grype,setGrype]=useState<GrypeDb|null>(null); // the vulnerability database, as SBOM scans reports it (R-116)
   const[loading,setLoading]=useState(false);
   const[loadedAt,setLoadedAt]=useState<number|null>(null);
   const tsMs=(row:any):number|null=>{if(!row)return null;const v:any=row._system_ts;if(v==null||v==="")return null;if(typeof v==="number")return v<1e12?v*1000:v;const s=String(v).trim();if(/^\d+$/.test(s)){const n=Number(s);return n<1e12?n*1000:n;}const d=new Date(s.replace(" ","T"));return isNaN(d.getTime())?null:d.getTime();};
@@ -2087,11 +2213,17 @@ function FeedsPage({natsClient,vulns,kev7Lookup,enisaLookup,epssLookup}:{natsCli
     if(!natsClient?.queryData)return;setLoading(true);
     const nc:Record<string,number|null>={},nf:Record<string,number|null>={},ne:Record<string,string>={};
     const why=(e:any)=>String(e?.message??e??"no answer");
+    let db:GrypeDb|null=null;
     for(const f of FEEDS){
+      if(f.key==="vuln"){
+        // One row per report; the newest says when the database was built and how many records it holds.
+        try{const rr=await natsClient.queryData({tablespaceXUID:f.ts,queryType:"ast_rows",query:{filter:null,order_by:[{target:{field:"_system_ts"},direction:"DESC"}],limit:1}});const row=(rr?.rows||[])[0];db=grypeDbStatus(row?{text:row.status??row[GRYPE_DB_STATUS_TAG]}:null);}catch(e){db=null;ne[f.key]=why(e);}
+        nc[f.key]=db?.rows??null;nf[f.key]=db?.built??null;continue;
+      }
       try{const cr=await natsClient.queryData({tablespaceXUID:f.ts,queryType:"ast_count",query:{filter:null}});nc[f.key]=typeof cr?.count==="number"?cr.count:(Array.isArray(cr?.rows)?cr.rows.length:null);}catch(e){nc[f.key]=null;ne[f.key]=why(e);}
       try{const rr=await natsClient.queryData({tablespaceXUID:f.ts,queryType:"ast_rows",query:{filter:null,order_by:[{target:{field:"_system_ts"},direction:"DESC"}],limit:1}});nf[f.key]=tsMs((rr?.rows||[])[0]);}catch(e){nf[f.key]=null;ne[f.key]??=why(e);}
     }
-    setCounts(nc);setFresh(nf);setReadErr(ne);setLoadedAt(Date.now());setLoading(false);
+    setCounts(nc);setFresh(nf);setReadErr(ne);setGrype(db);setLoadedAt(Date.now());setLoading(false);
   };
   useEffect(()=>{load();},[natsClient]);
   const cids=useMemo(()=>Array.from(exploitedCves(vulns,{},{}).cves),[vulns]); // the distinct CVEs behind the findings (cvesFrom, R-107, T2302), as the Dashboard counts
@@ -2100,7 +2232,8 @@ function FeedsPage({natsClient,vulns,kev7Lookup,enisaLookup,epssLookup}:{natsCli
   // A feed whose rows come without a write time (_system_ts) is read through the reference
   // organisation (platform REQ-005 D318 (10)): its rows are results only, so the page shows its row
   // count and coverage, and no source, cadence, last update or fresh/stale. An empty feed (a count
-  // of 0 that was read) and the organisation's own findings show as before (D318 (14)). A feed whose
+  // of 0 that was read) shows as before (D318 (14)), and "Grype findings" always has its times: it is the
+  // edge's vulnerability database as SBOM scans reports it, not a shared feed (R-116). A feed whose
   // count or newest row could not be read reads "unavailable" with the reason (D318 (7)).
   const timed=(f:any)=>f.key==="vuln"||fresh[f.key]!=null||counts[f.key]===0;
   const stateOf=(f:any):"ok"|"stale"|"none"=>{const ms=fresh[f.key];if(ms==null)return"none";return (Date.now()-ms)/3600000<=f.staleH?"ok":"stale";};
@@ -2110,7 +2243,7 @@ function FeedsPage({natsClient,vulns,kev7Lookup,enisaLookup,epssLookup}:{natsCli
       <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:16,marginBottom:4,flexWrap:"wrap"}}>
         <div>
           <div style={{fontSize:22,fontWeight:700,color:C.tp,marginBottom:4}}>Threat Intel Feeds</div>
-          <div style={{fontSize:13,color:C.ts,maxWidth:660}}>Provenance and freshness of every enrichment source behind Threat Intel. “Updated” is when datumcore last loaded the data; “cadence” is how often the upstream source publishes.</div>
+          <div style={{fontSize:13,color:C.ts,maxWidth:660}}>Provenance and freshness of every enrichment source behind Threat Intel. “Updated” is when datumcore last loaded the data; for Grype, when its vulnerability database was built. “Cadence” is how often the upstream source publishes.</div>
         </div>
         <button onClick={load} disabled={loading} style={{...btnSmall,background:"rgba(91,157,255,0.12)",color:C.acc,borderColor:"rgba(91,157,255,0.35)",display:"inline-flex",alignItems:"center",gap:6,whiteSpace:"nowrap",opacity:loading?0.6:1,cursor:loading?"default":"pointer"}}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={loading?{animation:"spin 0.8s linear infinite"}:undefined}><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
@@ -2124,11 +2257,11 @@ function FeedsPage({natsClient,vulns,kev7Lookup,enisaLookup,epssLookup}:{natsCli
             {["Feed","Updated","Rows","In scope","Coverage","Cadence","Source"].map(h=><th key={h} style={{textAlign:(h==="Rows"||h==="In scope"||h==="Coverage")?"right":"left",padding:"11px 14px",color:C.ts,fontWeight:500,fontSize:12,whiteSpace:"nowrap"}}>{h}</th>)}
           </tr></thead>
           <tbody>
-            {FEEDS.map(f=>{const st=stateOf(f);const isc=(f as any).rowsOverride??counts[f.key];const sc=inScope(f.key);const cov=total>0?Math.round((sc/total)*100):null;return(
+            {FEEDS.map(f=>{const st=stateOf(f);const isc=counts[f.key];const sc=inScope(f.key);const cov=total>0?Math.round((sc/total)*100):null;return(
               <tr key={f.key} data-testid={`feed-row-${f.key}`} style={{borderBottom:`1px solid ${C.bd}`}}>
-                <td style={{padding:"12px 14px",color:C.tp,fontWeight:500}}><span style={{display:"inline-flex",alignItems:"center",gap:8}}><span style={{width:8,height:8,borderRadius:"50%",background:DOT[st],flexShrink:0,boxShadow:st==="ok"?`0 0 6px ${C.ok}`:"none"}}/>{f.name}</span></td>
-                <td data-testid={`feed-updated-${f.key}`} style={{padding:"12px 14px",color:st==="stale"?"#fbbf24":C.ts,whiteSpace:"nowrap"}}>{readErr[f.key]?<span data-testid={`feed-read-error-${f.key}`} title={readErr[f.key]}>unavailable: {readErr[f.key]}</span>:timed(f)?ago(fresh[f.key]):""}{st==="stale"&&<span style={{fontSize:10,marginLeft:6,color:"#fbbf24",fontWeight:600}}>STALE</span>}</td>
-                <td style={{padding:"12px 14px",textAlign:"right",fontFamily:"monospace",color:C.tp,fontVariantNumeric:"tabular-nums"}}>{isc==null?"—":isc.toLocaleString()}</td>
+                <td style={{padding:"12px 14px",color:C.tp,fontWeight:500}}><span style={{display:"inline-flex",alignItems:"center",gap:8}}><span data-testid={`feed-dot-${f.key}`} data-state={st} style={{width:8,height:8,borderRadius:"50%",background:DOT[st],flexShrink:0,boxShadow:st==="ok"?`0 0 6px ${C.ok}`:"none"}}/>{f.name}</span></td>
+                <td data-testid={`feed-updated-${f.key}`} style={{padding:"12px 14px",color:st==="stale"?"#fbbf24":C.ts,whiteSpace:f.key==="vuln"&&grype&&grype.built==null?"normal":"nowrap"}}>{readErr[f.key]?<span data-testid={`feed-read-error-${f.key}`} title={readErr[f.key]}>unavailable: {readErr[f.key]}</span>:f.key==="vuln"&&grype&&grype.built==null?<span data-testid="feed-grype-reason">{grype.reason}</span>:timed(f)?<span title={fresh[f.key]!=null?new Date(fresh[f.key]!).toLocaleString():undefined}>{ago(fresh[f.key])}</span>:""}{st==="stale"&&<span style={{fontSize:10,marginLeft:6,color:"#fbbf24",fontWeight:600}}>STALE</span>}</td>
+                <td data-testid={`feed-rows-${f.key}`} title={f.key==="vuln"&&isc==null&&grype?.reason?grype.reason:undefined} style={{padding:"12px 14px",textAlign:"right",fontFamily:"monospace",color:C.tp,fontVariantNumeric:"tabular-nums"}}>{isc==null?"—":isc.toLocaleString()}</td>
                 <td style={{padding:"12px 14px",textAlign:"right",fontFamily:"monospace",color:C.ts,fontVariantNumeric:"tabular-nums"}}>{sc.toLocaleString()}</td>
                 <td style={{padding:"12px 14px",textAlign:"right",fontFamily:"monospace",color:cov!=null&&cov>=50?C.ok:C.ts,fontVariantNumeric:"tabular-nums"}}>{cov==null?"—":cov+"%"}</td>
                 <td style={{padding:"12px 14px",color:C.ts,whiteSpace:"nowrap"}}>{timed(f)?f.cadence:""}</td>
@@ -2347,7 +2480,7 @@ function ExportPage({vulns,pkgs,rels,metaByScan,scanNames,connected,kev7Lookup,e
     const myRels=rels.filter(r=>(r.source_url||"")===scan);
     const expP=Number(meta?.total_packages||0),expV=Number(meta?.total_vulns||0);
     const nm=notMatchedWords(meta?.vuln_status);const done=!!meta&&expP>0&&myPkgs.length>=expP&&myVulns.length>=expV;
-    return {nm,scan,url:meta?.source_url||scan,label:repoName(meta?.source_url||scan)||scan,pkgs:myPkgs,vulns:myVulns,rels:myRels,models:analysers.models.filter(m=>m.scan===scan||m.source_url===scan),done,pct:expP>0?Math.min(100,Math.round((myPkgs.length/expP)*100)):0};
+    return {nm,scan,url:meta?.source_url||scan,label:repoName(meta?.source_url||scan)||scan,pkgs:myPkgs,vulns:myVulns,rels:myRels,models:analysers.models.filter(m=>m.scan===scan||m.source_url===scan),done};
   }),[scanNames,pkgs,vulns,rels,metaByScan,pkgIdToScan,analysers]);
   const doneRepos=repos.filter(r=>r.done);const pending=repos.filter(r=>!r.done);
   const gh=<svg width="18" height="18" viewBox="0 0 24 24" fill={C.tt} style={{flexShrink:0}}><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>;
@@ -2377,7 +2510,7 @@ function ExportPage({vulns,pkgs,rels,metaByScan,scanNames,connected,kev7Lookup,e
           {gh}
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontSize:13.5,fontWeight:500,color:C.tp,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{shortUrl(r.url)}</div>
-            <div style={{fontSize:11.5,color:C.tt,marginTop:2}}>{metaByScan[r.scan]?`scanning… ${r.pct}% · not yet exportable`:"waiting for scan metadata"}</div>
+            <div style={{fontSize:11.5,color:C.tt,marginTop:2}}>{metaByScan[r.scan]?"Scanning… · not yet exportable":"waiting for scan metadata"}</div>
           </div>
           <span style={{fontSize:10,fontWeight:600,color:C.ts,background:"rgba(148,163,184,0.1)",border:`1px solid ${C.bd2}`,borderRadius:5,padding:"2px 8px",whiteSpace:"nowrap"}} >SCANNING</span>
           <span style={{fontSize:11.5,color:C.tt}}>export available when complete</span>
@@ -2394,7 +2527,7 @@ function ExportPage({vulns,pkgs,rels,metaByScan,scanNames,connected,kev7Lookup,e
 // SbomTargets).
 
 export default function App({natsClient}:{natsClient:any;edgeXUID?:string;appXUID?:string;pageXUID?:string;isEditing?:boolean}){
-  const{pkgs:pkgsRaw,rels,vulns:vulnsRaw,metaByScan,scanNames,connected,seeded,updatedAt,kev7Lookup:kev7LookupRaw,enisaLookup:enisaLookupRaw,epssLookup:epssLookupRaw,kev7Checked:kev7Scanned,enisaChecked:enisaScanned,epssChecked:epssScanned,analysers,feedDown:scanFeedDown,reask,reloadRows}=useSbomData(natsClient);
+  const{pkgs:pkgsRaw,rels,vulns:vulnsRaw,metaByScan,scanNames,connected,seeded,updatedAt,kev7Lookup:kev7LookupRaw,enisaLookup:enisaLookupRaw,epssLookup:epssLookupRaw,kev7Checked:kev7Scanned,enisaChecked:enisaScanned,epssChecked:epssScanned,analysers,feedDown:scanFeedDown,reask,reloadRows,scanState,arriving}=useSbomData(natsClient);
   // The hand-added findings' side of each feed (T2178, REQ-002 R-108): pending until their list and the feed's read for their CVEs answered;
   // a refused read is the feed unavailable (merged into feedDown) and is read again a minute later.
   const [manualFeed,setManualFeed]=useState<Record<"epss"|"kev"|"enisa",ManualFeed>>({epss:"pending",kev:"pending",enisa:"pending"});
@@ -2420,31 +2553,34 @@ export default function App({natsClient}:{natsClient:any;edgeXUID?:string;appXUI
   const pickRepo=(name:string)=>{setRepoSel(name);setPage("repos");};const backToRepos=()=>setRepoSel(null);
   const M=useMemo(()=>scopeMetrics(vulns,kev7Lookup,enisaLookup,epssLookup),[vulns,kev7Lookup,enisaLookup,epssLookup]);const kevTotal=M.exploited;
   // The badge, the Sources cards and a source's page wait for CISA KEV and ENISA EUVD as the Dashboard does (R-108, answer A; T2212).
-  // Whether CISA KEV and ENISA EUVD hold rows (T2223, R-108): read while a feed is not "rows" and not unavailable,
+  // Whether EPSS (R-115), CISA KEV and ENISA EUVD hold rows (R-108): read while a feed is not "rows" and not unavailable,
   // again every minute while refused ("pending") or "empty"; going unavailable makes it "pending" again.
-  const kevDown="kev" in feedDown,enisaDown="enisa" in feedDown;
-  const [feedRows,setFeedRows]=useState<Record<"kev"|"enisa","pending"|"rows"|"empty">>({kev:"pending",enisa:"pending"});
-  const rowsRef=useRef(feedRows);rowsRef.current=feedRows;const wasEmpty=useRef({kev:false,enisa:false}); // read empty since its last re-ask, kept through "pending"
+  const epssDown="epss" in feedDown,kevDown="kev" in feedDown,enisaDown="enisa" in feedDown;
+  const [feedRows,setFeedRows]=useState<Record<"epss"|"kev"|"enisa","pending"|"rows"|"empty">>({epss:"pending",kev:"pending",enisa:"pending"});
+  const rowsRef=useRef(feedRows);rowsRef.current=feedRows;const wasEmpty=useRef({epss:false,kev:false,enisa:false}); // read empty since its last re-ask, kept through "pending"
   const [rowsTick,setRowsTick]=useState(0);const rowsRetry=useRef<FeedRetry|null>(null);
   useEffect(()=>{const r=makeFeedRetry(()=>setRowsTick(t=>t+1));rowsRetry.current=r;return()=>{r.clear();rowsRetry.current=null;};},[]);
-  useEffect(()=>{if(kevDown||enisaDown)setFeedRows(r=>({kev:kevDown?"pending":r.kev,enisa:enisaDown?"pending":r.enisa}));},[kevDown,enisaDown]);
+  useEffect(()=>{if(epssDown||kevDown||enisaDown)setFeedRows(r=>({epss:epssDown?"pending":r.epss,kev:kevDown?"pending":r.kev,enisa:enisaDown?"pending":r.enisa}));},[epssDown,kevDown,enisaDown]);
   useEffect(()=>{if(!natsClient?.queryData)return;let live=true;
-    const ks=(["kev","enisa"] as const).filter(k=>!(k==="kev"?kevDown:enisaDown)&&rowsRef.current[k]!=="rows");if(!ks.length)return;
-    (async()=>{const next:Partial<Record<"kev"|"enisa","rows"|"empty">>={};let again=false;
-      for(const k of ks){const st=await newestRowState(()=>natsClient.queryData({tablespaceXUID:k==="kev"?KEV7_TS:ENISA_TS,queryType:"ast_rows",query:{filter:null,order_by:[{target:{field:"_system_ts"},direction:"DESC"}],limit:1}}));
+    const ks=(["epss","kev","enisa"] as const).filter(k=>!({epss:epssDown,kev:kevDown,enisa:enisaDown})[k]&&rowsRef.current[k]!=="rows");if(!ks.length)return;
+    (async()=>{const next:Partial<Record<"epss"|"kev"|"enisa","rows"|"empty">>={};let again=false;
+      for(const k of ks){const st=await newestRowState(()=>natsClient.queryData({tablespaceXUID:{epss:EPSS_TS,kev:KEV7_TS,enisa:ENISA_TS}[k],queryType:"ast_rows",query:{filter:null,order_by:[{target:{field:"_system_ts"},direction:"DESC"}],limit:1}}));
         if(st.kind==="unavailable"){again=true;continue;}
         if(st.kind==="empty"){next[k]="empty";wasEmpty.current[k]=true;again=true;continue;}
         next[k]="rows";if(wasEmpty.current[k]&&live){wasEmpty.current[k]=false;setManualFeed(p=>({...p,[k]:"pending"}));reask(k);_manualRefresh?.();}} // the hand-added side waits too, before "rows" lands: no count from the empty pass shows
       if(!live)return;setFeedRows(r=>({...r,...next}));if(again)rowsRetry.current?.schedule();})();
     return()=>{live=false;};
-  },[natsClient,kevDown,enisaDown,rowsTick,reask]);
+  },[natsClient,epssDown,kevDown,enisaDown,rowsTick,reask]);
   // A feed holds the counts only where a finding has a CVE to check (the CVEs the feed passes ask, not a GHSA id); "pending" counts as still being checked.
   const hasCve=useMemo(()=>vulns.some(v=>cvesFrom(v).length>0),[vulns]);
   const kevReady=kev7Checked&&(!hasCve||feedRows.kev!=="pending"),enisaReady=enisaChecked&&(!hasCve||feedRows.enisa!=="pending");
   const kevEmpty=hasCve&&feedRows.kev==="empty",enisaEmpty=hasCve&&feedRows.enisa==="empty";
+  // EPSS loads until it answered for every CVE from a table that holds rows; with no CVE to check it is ready (R-115).
+  const epssLoading=dashboardFeedLoading({kevChecked:kev7Checked,kevRows:0,enisaChecked,enisaRows:0,epssChecked,epssRows:Object.keys(epssLookup).length,epssWait:hasCve&&(epssDown||feedRows.epss!=="rows")}).epss;
   const exWait=exploitedWait({kevChecked:kevReady,enisaChecked:enisaReady,kevDown,enisaDown,kevEmpty,enisaEmpty});
 
   return(
+    <ScanCtx.Provider value={scanState}>
     <div style={{fontFamily:"'Inter',-apple-system,sans-serif",background:C.bg,minHeight:"100vh",color:C.tp,display:"flex",flexDirection:"column"}}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -2516,7 +2652,7 @@ export default function App({natsClient}:{natsClient:any;edgeXUID?:string;appXUI
               {label:"Exploited",value:exWait&&M.cves.size>0?"…":M.exploited||"—",orange:!exWait&&M.exploited>0},
               {label:"CISA KEV",value:!kev7Checked&&Object.keys(kev7Lookup).length===0?"…":M.kevMatched},
               {label:"ENISA KEV",value:!enisaChecked&&Object.keys(enisaLookup).length===0?"…":M.enisaMatched},
-              {label:"EPSS ≥50%",value:Object.keys(epssLookup).length===0?"…":M.highEpss},
+              {label:"EPSS ≥50%",value:epssLoading?"…":M.highEpss},
             ].map((s,i)=>(
               <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:i<7?6:0}}>
                 <span style={{fontSize:11,color:C.tt}}>{s.label}</span>
@@ -2533,8 +2669,8 @@ export default function App({natsClient}:{natsClient:any;edgeXUID?:string;appXUI
         {/* Main */}
         <div style={{flex:1,overflowY:"auto",padding:"24px"}}>
           <FeedsUnavailable down={feedDown}/>
-          {page==="dashboard"&&<DashboardPage pkgs={pkgs} vulns={vulns} scanNames={scanNames} metaByScan={metaByScan} connected={connected} kev7Lookup={kev7Lookup} enisaLookup={enisaLookup} epssLookup={epssLookup} kev7Checked={kevReady} enisaChecked={enisaReady} kevEmpty={kevEmpty} enisaEmpty={enisaEmpty}/>}
-          {page==="repos"&&(repoSel?<RepoDetail exWait={exWait} scan={repoSel} onBack={backToRepos} pkgs={pkgs} rels={rels} vulns={vulns} metaByScan={metaByScan} updatedAt={updatedAt} kev7Lookup={kev7Lookup} enisaLookup={enisaLookup} epssLookup={epssLookup} natsClient={natsClient} analysers={analysers}/>:<RepoList exWait={exWait} onRemoved={reloadRows} natsClient={natsClient} scanNames={scanNames} pkgs={pkgs} vulns={vulns} metaByScan={metaByScan} onSelect={pickRepo} connected={connected} kev7Lookup={kev7Lookup} enisaLookup={enisaLookup} epssLookup={epssLookup} analysers={analysers} onAddRepo={()=>{setRepoSel(null);setPage("addrepo");}}/>)}
+          {page==="dashboard"&&<DashboardPage pkgs={pkgs} vulns={vulns} scanNames={scanNames} metaByScan={metaByScan} connected={connected} kev7Lookup={kev7Lookup} enisaLookup={enisaLookup} epssLookup={epssLookup} kev7Checked={kevReady} enisaChecked={enisaReady} kevEmpty={kevEmpty} enisaEmpty={enisaEmpty} epssLoading={epssLoading}/>}
+          {page==="repos"&&(repoSel?<RepoDetail exWait={exWait} scan={repoSel} onBack={backToRepos} pkgs={pkgs} rels={rels} vulns={vulns} metaByScan={metaByScan} updatedAt={updatedAt} kev7Lookup={kev7Lookup} enisaLookup={enisaLookup} epssLookup={epssLookup} natsClient={natsClient} analysers={analysers}/>:<RepoList arriving={arriving} exWait={exWait} onRemoved={reloadRows} natsClient={natsClient} scanNames={scanNames} pkgs={pkgs} vulns={vulns} metaByScan={metaByScan} onSelect={pickRepo} connected={connected} kev7Lookup={kev7Lookup} enisaLookup={enisaLookup} epssLookup={epssLookup} analysers={analysers} onAddRepo={()=>{setRepoSel(null);setPage("addrepo");}}/>)}
           {page==="ai-models"&&<AiModelsPage analysers={analysers}/>}
           {page==="addrepo"&&<AddRepoPage natsClient={natsClient} metaByScan={metaByScan} scans={analysers.scans} onSources={()=>{setRepoSel(null);setPage("repos");}}/>}
           {page==="addsbom"&&<AddSbomPage natsClient={natsClient} onSources={()=>{setRepoSel(null);setPage("repos");}}/>}
@@ -2548,5 +2684,6 @@ export default function App({natsClient}:{natsClient:any;edgeXUID?:string;appXUI
         </div>
       </div>
     </div>
+    </ScanCtx.Provider>
   );
 }
