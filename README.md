@@ -35,9 +35,7 @@ connector ready to import:
 curl -fsSL --proto '=https' https://raw.githubusercontent.com/CRA-tools/CRACY-SBOM-App/main/install.sh | bash
 ```
 
-Until the OTdots installer names a release version, the command needs one:
-end it with `| bash -s -- --tag 0.86.1-console-20261223`, the first OTdots version
-that imports the connector built on the machine.
+To install a fixed version, end the command with `| bash -s -- --tag <version>`.
 
 It runs the OTdots installer, [otdots/otdots-deploy](https://github.com/otdots/otdots-deploy),
 whose README lists what the machine needs (Linux on amd64 (x86_64), Docker Engine with its Compose plugin,
@@ -94,7 +92,7 @@ OTdots console ─┬─ this app (Next.js pages: pagesrc/, app/)
 
 ## Develop and test
 
-Pinned toolchain: Node.js 22, TypeScript 5, Next.js 15, React 18 (exact versions in
+Pinned toolchain: Node.js 22, TypeScript 5, Next.js 16, React 19 (exact versions in
 `package-lock.json`).
 
 ```bash
