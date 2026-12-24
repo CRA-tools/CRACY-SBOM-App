@@ -17,7 +17,8 @@ export type FeedPass = { failed: boolean; cancelled: boolean };
  * asked only once the feed answered: at the first refused or timed-out chunk (the reference edge
  * stopped, D318 (7)) the pass stops, reports the reason and leaves the rest unasked, so they are
  * asked again and none reads "not in KEV" or "no EPSS score". `cancelled` says the pass was
- * interrupted (newer scan data, or the page went away): the caller runs it again.
+ * interrupted (newer scan data, or the page went away): the caller runs it again. An answered chunk is
+ * taken even then: it counts as asked, so no later pass brings its rows.
  */
 export async function runFeedPass(o: {
   want: string[];
