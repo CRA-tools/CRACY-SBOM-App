@@ -4,9 +4,10 @@ Who: whoever may change the app's connections (the app's Admin, a Developer for 
 app role with Connections and values · Change) · Page: Add Repo, Sources
 
 The app scans its repositories and container images side by side, on its **SBOM scans** connection (the connector type
-`otdots.sbom`). Your organisation does not import it: the install's operator imports it once for
-the whole install, turns it on for your organisation and installs it on your edge. While any of that
-is missing, SBOM scans is listed stopped with the reason — ask your operator. Each repository is a target of
+`otdots.sbom`). If you installed CRACY yourself, the connector came in together with the app and
+there is nothing more to do. In an OTdots shared by several organisations, the install's operator
+imports it once for the whole install, turns it on for your organisation and installs it on your
+edge. While any of that is missing, SBOM scans is listed stopped with the reason — ask your operator. Each repository is a target of
 that connection; its packages, vulnerabilities and analyser results land in the app's tables named
 by the repository's URL.
 
