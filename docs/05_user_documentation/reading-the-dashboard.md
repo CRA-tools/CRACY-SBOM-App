@@ -6,7 +6,8 @@ Who: operator · Page: Dashboard
 1. Open **Dashboard**.
 2. Wait until the four badges under the title — **SBOM**, **CISA KEV**,
    **ENISA KEV**, **EPSS** — show a tick. Until then the numbers for that part are
-   still loading.
+   still loading. Before you add a source there is nothing to check, so all four are
+   ticked and the tiles read 0.
 
 ## What you see
 Six tiles:

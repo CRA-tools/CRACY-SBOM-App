@@ -57,7 +57,7 @@ rejected: the connection's targets already are that list, and a second copy woul
   Repository** is disabled while the error shows, and Add reads the targets again before it
   saves; when that read fails it saves nothing and says the list could not be read, to press
   Retry first (an address already added is refused, and the edge does not check).
-- **A scan with no result**: connector 1.2.1 reports a failed scan as a `scan` row and
+- **A scan with no result** (amended by decision 6: a running scan is known to every page, and a cancelled scan writes a `cancelled` row): connector 1.2.1 reports a failed scan as a `scan` row and
   Sources shows "Scan failed: <reason>"; a scan that writes no row at
   all (a cancelled one, or a connection still on 1.2.0, where the connector only logs "scan of
   <url> failed" in the connection's log) would leave the row waiting, so after Run Scan a row

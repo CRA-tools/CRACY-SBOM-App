@@ -123,6 +123,13 @@ that no spec covers is undocumented drift.
 | in_enisa | — | connection_tag | String | — |
 | sources | — | connection_tag | String | — |
 
+### Grype database `events`
+- xuid: `t83dea4c86b8d456186b83bad2240e02b`
+
+| tag | alias | kind | data type | flags |
+|-----|-------|------|-----------|-------|
+| status | status | connection_tag | String | — |
+
 ### Python usage `events`
 - xuid: `tbd0cf358545a55d38ad4a96bc41a8056`
 

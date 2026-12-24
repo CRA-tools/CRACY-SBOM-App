@@ -9,9 +9,20 @@ Who: operator · Page: Feeds
 One row per feed: **EPSS**, **CISA KEV**, **ENISA EUVD** and **Grype findings**,
 with when it last updated, how many rows it holds, how many of your CVEs it covers,
 its coverage in percent, its cadence and its source. A feed turns stale when it has
-not updated for longer than its limit (EPSS 36 h, CISA KEV 30 days, ENISA 8 days).
+not updated for longer than its limit (EPSS 36 h, CISA KEV 30 days, ENISA 8 days,
+Grype 5 days).
 
-Each feed is a connection that downloads the whole catalogue once a day and replaces
+**Grype findings** describes the vulnerability database your scans are matched against:
+*Updated* is when that database was built and *Rows* how many vulnerability records it
+holds. Your **SBOM scans** connection reports both. A grey dot means the date is not
+known, and the row says why: usually the edge is still downloading the database (about
+4 GB, on a new install), or this organisation has no SBOM scans connection running. On an
+install with several organisations the first organisation and the one that fetches the feeds for
+all have none, so their dot is always grey. An
+amber dot means the edge has not had a new database for more than 5 days: ask your
+administrator to check that the edge reaches `grype.anchore.io`.
+
+EPSS, CISA KEV and ENISA EUVD are each a connection that downloads the whole catalogue once a day and replaces
 the table. Expect roughly 380,000 EPSS rows and about 1,700 each for CISA KEV and
 ENISA. If a feed is empty or stale, open **Connections** and check that `EPSS`,
 `KEV Cisa` or `ENISA KEV` is Running and Connected.
@@ -30,5 +41,4 @@ organisation's edge.
 Sources: CISA's Known Exploited Vulnerabilities catalog, ENISA's EUVD exploited-vulnerabilities
 list, and FIRST's Exploit Prediction Scoring System (EPSS).
 
-The row count shown for Grype findings is a fixed number, not a live count. The
-"Planned" list (OSV.dev, NVD, GHSA, VulnCheck KEV) names feeds that are not connected.
+The "Planned" list (OSV.dev, NVD, GHSA, VulnCheck KEV) names feeds that are not connected.

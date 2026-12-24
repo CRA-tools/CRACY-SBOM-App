@@ -12,8 +12,8 @@ sources:
   - datum/tags/CRACY SBOM/sbom/Repo_Rel_scanned.json
   - datum/tags/CRACY SBOM/sbom/Repo_grype_scanned.json
 depends_on: [VulnerabilityFinding, AnalyserResult]
-decisions: [2, 4, 5]
-updated: 2026-12-17
+decisions: [2, 4, 5, 6]
+updated: 2026-12-24
 ---
 
 # ScanSource
@@ -89,9 +89,10 @@ Scan target (Syft connection configuration, as the Syft-era page sent it; today'
   or password a secret and never in its address"
   checks that request; platform NATS `TestNATS_StreamTargetFile` sends a hand-built one.
 - **Run now.** The added target's row offers Run Scan (`runScan`, `custom_action`
-  `run_scan`), which scans it in full again at once; pressed while that target's scan runs (the
-  add's first scan included) it cancels that scan and starts it again (platform CC-108 "A cancelled
-  scan": a Run Scan on that target, T2235). Without it the first scan still happens
+  `run_scan`), which scans it in full again at once. While that target's scan runs (the add's
+  first scan included) the row reads "Scanning…" and Run Scan is disabled; a request that still
+  reaches the connector is refused in words (decision 6, connector 1.2.14; before, it cancelled the
+  scan and started it again). Without it the first scan still happens
   at once: the connection scans a target with no good scan yet as soon as it is added, whatever
   its schedule;
   the schedule (**Daily**, **Weekly**, or none for **Run Scan only**) counts from its last good
@@ -113,14 +114,17 @@ Scan target (Syft connection configuration, as the Syft-era page sent it; today'
   `total_rels` and `total_vulns` rows from the other three tables, newest first,
   filtered by `source_url`. A source whose meta row says
   `total_vulns = 0`, or no `total_vulns` (`vuln_status` other than `matched`), therefore loads no vulnerabilities even if older rows exist.
+  The platform stores the four tables independently, so a read just after a scan can miss rows: such a
+  read is not shown and is read again (decision 6, point 6: what a whole read is and its bounds).
 - **Live refresh.** The page subscribes to the four scan tables plus the
   analyser status table. Package, relationship and vulnerability updates
   are ignored mid-scan; only a `Repo_meta_scanned` or analyser status update triggers `loadAll()`,
   debounced 600 ms and at least 15 s apart. Rows are never reassembled
   from the tag stream because the stream has no row boundary. Because an app session may
-  never receive the live frames, the page also polls every 60 s for the newest row of
+  never receive the live frames, the page also polls every 10 s for the newest row of
   `Repo_meta_scanned` and of the analyser status table, and a changed one schedules the same
-  reload.
+  reload; a changed status table also reads the `scan` rows alone at once, so "Scanning…" does not wait for
+  the 15 s gap (decision 6).
 - **CVE of a finding.** When a vulnerability row has no CVE, the page takes the
   first `CVE-YYYY-N` in `cve_urls`, else the `vulnerability_id` if it is a CVE.
 - **Sources page and detail.** `RepoList` shows a card per source with
@@ -130,8 +134,7 @@ Scan target (Syft connection configuration, as the Syft-era page sent it; today'
   `sources-no-scans` only when it is connected, has no scanned repository or image (`scanNames`,
   the scans that are not `sbom:`), is not filtered to Uploaded SBOMs and the targets have been
   read: "No repository or image scanned yet. Each one is scanned as it is added; its row shows the
-  result." when there are targets (it asks for nothing, not even Run Scan, which
-  pressed mid-scan cancels the scan and starts it again, "Run now" above: each added target's first scan has already
+  result." when there are targets (it asks for nothing: each added target's first scan has already
   started, rule B above; it stays after a failed first scan, T2234, words T2235), "No
   repository or image scanned yet." when there is no list (`addRepoNotice` says `roles`: the host
   says the member may not change the app's connections, so nothing is read; or `error`: the read
@@ -167,5 +170,5 @@ Scan target (Syft connection configuration, as the Syft-era page sent it; today'
   SB11; an image with registry credentials has no Playwright case (no private registry on the QA
   stack). Platform NATS `TestNATS_StreamTargetFile` proves only that the save keeps the password a
   secret, not that the scan signs in with it.
-- **The 60 s poll fallback** (*Live refresh*) has no case of its own: no checks
+- **The 10 s poll fallback** (*Live refresh*) has no case of its own: no checks
   that a finished scan reaches an open Sources page without live frames.

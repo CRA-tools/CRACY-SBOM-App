@@ -2,7 +2,7 @@
 entity: ThreatIntelFeed
 module: Enrichment
 status: built
-requirements: [R-103, R-104, R-105, R-106, R-107, R-108, R-109, R-114]
+requirements: [R-103, R-104, R-105, R-106, R-107, R-108, R-109, R-114, R-115, R-116]
 platform_requirements: [REQ-005 D318, REQ-002 APP-155]
 sources:
   - pagesrc/repos/page.tsx
@@ -10,6 +10,7 @@ sources:
   - datum/tags/CRACY SBOM/feeds/CISA first.json
   - datum/tags/CRACY SBOM/feeds/ENISA KEV.json
   - datum/tags/CRACY SBOM/feeds/epss snapshot.json
+  - datum/tags/CRACY SBOM/sbom/Grype database.json
 depends_on: [VulnerabilityFinding]
 decisions: []
 updated: 2026-12-24
@@ -66,8 +67,9 @@ Columns (all connection tags):
   coverage, and Threat Intel's *FEEDS … updated* line leaves it out. Both pages read the
   time from `_system_ts` only, never from a feed column such as `dateAdded`. The choice is
   made from the write time: a feed with rows and no write time shows none. An empty feed
-  (a count of 0 that was read; a new install before its first fetch) and the
-  organisation's own Grype findings show as before (D318 (14)); a count that could not be
+  (a count of 0 that was read; a new install before its first fetch) shows
+  as before (D318 (14)); the Grype row describes the vulnerability database (R-116, "Feeds page"
+  below); a count that could not be
   read is not 0, it is *unavailable* (below).
   **A feed that does not answer is unavailable, never empty** (D318 (7)). With the setting
   on, a customer's feed rows come from the reference edge; while it is stopped or
@@ -402,10 +404,58 @@ Columns (all connection tags):
   reads again a minute later on its own `feedRetry` (cleared when the app closes), as it does
   after a refused read of the hand-added findings. An empty, unavailable or unchecked feed is not a reason to call a
   CVE safe.
+- **Nothing to score is ready, not loading** (Dashboard; R-115, 2026-12-24). The EPSS badge and the
+  *EPSS ≥ 50%* tile asked only whether an EPSS row had arrived, which with no finding never
+  happens; CISA KEV's and ENISA's ask whether the check is done. `dashboardFeedLoading`
+  (`app/lib/feedStatus.ts`) now also takes `epssChecked`, `epssRows` and `epssWait`, and answers
+  `epss` = no row, and (not checked or `epssWait`). `epssChecked` is `feedChecked`'s, as for the
+  other two: true with no scanned and no hand-added finding once the stored findings were read.
+  `epssWait` = a finding has a CVE to check (`hasCve`) and EPSS is in `feedDown` or its table is not
+  known to hold rows. That comes from `feedRows`, which now reads EPSS's newest row as it reads
+  CISA KEV's and ENISA's; a table that turns from empty to filled is asked again
+  as those two are, before "rows" lands: `reask("epss")` marks EPSS unchecked and forgets the CVEs it
+  asked and their no-row counts (`epssQueried`, `epssNoRow`), so R-106's two asks run against the
+  filled table, and the hand-added findings are read again. So "asked twice, table
+  empty", "asked twice, then refused" and "table filled since, not asked since" wait, and "asked twice, table filled, no score" reads 0.
+  The second ask itself (`firstRepeatDone`) is unchanged. LIVE STATS' *EPSS ≥50%*, in the side
+  panel that is not shown today, takes the same mark.
+- **The Grype row of the Feeds page** (R-116, 2026-12-24). The page cannot see the database: it is a
+  file on the edge (one read-only copy per edge, `shared_data` of `otdots.sbom`). So the
+  connector reports it, through the platform's normal path for a value:
+  - `otdots.sbom` 1.2.14 offers one `value` address, `{"name":"vulnerability-database"}`; its
+    value is one JSON text, `{"built":"<RFC 3339>","rows":<n>,"reason":"<words>"}`
+    (connector `docs/DEVELOPING.md`, "The vulnerability database"). One text, so a date, its count and a
+    reason always belong together.
+  - The connector pushes it (`subscribe`) at each start and at each change. The edge also polls every
+    bound value address, and reads it at once when the tag is bound; the connector answers that `read`
+    (capability `poll`) with the value it last told, so a tag bound after the push has it too
+    (before the first value it answers an empty list, which stores nothing; the push follows). Before the edge's first
+    copy the value is `{"built":"","rows":null,"reason":"the edge is still waiting for its first copy of the
+    vulnerability database"}` (one line; no line break in the words). The
+    tag's interval is a day (`poll_interval_ms` 86400000) and the connector allows no shorter one than
+    an hour, so the table gains one row a day beside those of a start or a change. It is reported with *Match vulnerabilities* off too: the
+    copy belongs to the edge, not to a scan.
+  - The TableSpace `sbom/Grype database` (events, one String column `status`) is bound to that
+    address on `SBOM scans`. It is the organisation's own table, not `reference_data`,
+    so it is not in the folder `feeds`: one unmarked table there would show that folder again in every customer's
+    Data Model while reference data is shared (platform REQ-005 D318 (6)).
+  - `FeedsPage` reads its newest row (`ast_rows`, newest `_system_ts` first, limit 1) as the
+    signed-in person, like every other feed, and `grypeDbStatus` (`app/lib/feedStatus.ts`)
+    turns it into the cells: age = now − `built`; at most 120 h is fresh; no row is "not
+    reported: the SBOM scans connection reports it, and it has not in this organisation"; a
+    text that is not the JSON above is "not readable"; a refused read is "unavailable: <reason>"
+    as for the other feeds. `rows` is shown only when reported, never a stand-in.
+  - The age is measured from when the database was built, not from the report: a connection that
+    stopped, or an edge that no longer updates, turns amber by itself.
+  - Not an action (it would need the right to start the connection), and not columns on
+    `Repo_meta_scanned` (they would come only with a scan; a new install has none).
+  - **An installed app that is updated**: an Apply that moves the connection to 1.2.14 leaves it
+    stopped (platform, custom-connectors.md "The Apply's carry-over"), as every connector
+    version does. Until someone starts SBOM scans the row reads "not reported".
 - **Feeds page** (`FeedsPage`, `:1537-1619`). One row per feed: last update (newest
   `_system_ts`), row count (`ast_count`), how many of the app's CVEs it covers, and
   a fresh/stale state against a per-feed threshold (EPSS 36 h, CISA 720 h, ENISA
-  192 h) (`:1538-1569`). A "planned" list names OSV.dev, NVD, GHSA and VulnCheck KEV;
+  192 h; the Grype database 120 h from its build, above) (`:1538-1569`). A "planned" list names OSV.dev, NVD, GHSA and VulnCheck KEV;
   none of these is connected.
 
 ## Relationships

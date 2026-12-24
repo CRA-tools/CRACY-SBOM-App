@@ -571,6 +571,31 @@
     "custom_address": "{\"output\":\"vulnerabilities\",\"target\":\"*\"}"
   },
   {
+    "xuid": "2b61dd122ef720ecad0bbdfd0dbfaec22b419d97",
+    "addr_xuid": "2b61dd122ef720ecad0bbdfd0dbfaec22b419d97",
+    "source_type": "custom",
+    "connection_node_xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+    "connection_node": {
+      "xuid": "t5b0c2a7e4d1f4e8a9c3b6d2e1f0a7c94",
+      "name": "SBOM scans",
+      "description": "",
+      "node_type": "",
+      "source_type": "custom",
+      "registered_at": 0,
+      "started_at": 0,
+      "status": "",
+      "last_active_at": 0,
+      "uptime": 0,
+      "edge_xuid": "coreedge-xuid",
+      "edge_name": "",
+      "steps_completed": 0,
+      "start_step": 0,
+      "connection_status": ""
+    },
+    "custom_address": "{\"name\":\"vulnerability-database\"}",
+    "poll_interval_ms": 86400000
+  },
+  {
     "xuid": "2ce507a52e41100d",
     "addr_xuid": "23d9857c415e5c8da7425b361585650888898b6d",
     "source_type": "custom",

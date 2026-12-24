@@ -226,15 +226,15 @@ test("dashboardFeedLoading: the Exploited (KEV) tile, the Coverage header's expl
   const L = (kevChecked, kevRows, enisaChecked, enisaRows) => lib.dashboardFeedLoading({ kevChecked, kevRows, enisaChecked, enisaRows });
   // ENISA still being checked (or unavailable: a failed pass leaves it unchecked), CISA KEV answered → no CISA-only count,
   // and no "✓ none known-exploited" (the three read the one `exploited` flag, answer A's reach, T2189).
-  assert.deepEqual(L(true, 0, false, 0), { kev: false, enisa: true, exploited: true });
-  assert.deepEqual(L(false, 0, true, 0), { kev: true, enisa: false, exploited: true });
+  assert.deepEqual(L(true, 0, false, 0), { kev: false, enisa: true, epss: true, exploited: true });
+  assert.deepEqual(L(false, 0, true, 0), { kev: true, enisa: false, epss: true, exploited: true });
   // Both checked, none of our CVEs on either list (the feeds hold rows) → the tile counts.
-  assert.deepEqual(L(true, 0, true, 0), { kev: false, enisa: false, exploited: false });
+  assert.deepEqual(L(true, 0, true, 0), { kev: false, enisa: false, epss: true, exploited: false });
   // Rows already arrived count as answered for each feed's own mark, never for the exploited count: a pass still
   // running, or one that failed after some rows (ENISA unavailable), keeps it waiting.
-  assert.deepEqual(L(false, 3, false, 2), { kev: false, enisa: false, exploited: true });
-  assert.deepEqual(L(true, 3, false, 2), { kev: false, enisa: false, exploited: true });
-  assert.deepEqual(L(true, 3, true, 2), { kev: false, enisa: false, exploited: false });
+  assert.deepEqual(L(false, 3, false, 2), { kev: false, enisa: false, epss: true, exploited: true });
+  assert.deepEqual(L(true, 3, false, 2), { kev: false, enisa: false, epss: true, exploited: true });
+  assert.deepEqual(L(true, 3, true, 2), { kev: false, enisa: false, epss: true, exploited: false });
 });
 
 // T2212 (REQ-002 R-108, answer A's reach): the top bar badge, the Sources cards and a source's page
@@ -259,9 +259,9 @@ test("exploitedWait: unavailable first, one clause per reason; plural wording", 
 // T2223 (REQ-002 R-108, answer A's reach): an empty CISA KEV or ENISA EUVD (read, no rows yet) is no all-clear either.
 test("dashboardFeedLoading: CISA KEV or ENISA EUVD checked but holding no rows keeps the exploited count waiting", () => {
   const L = (kevEmpty, enisaEmpty) => lib.dashboardFeedLoading({ kevChecked: true, kevRows: 0, enisaChecked: true, enisaRows: 0, kevEmpty, enisaEmpty });
-  assert.deepEqual(L(true, false), { kev: false, enisa: false, exploited: true });
-  assert.deepEqual(L(false, true), { kev: false, enisa: false, exploited: true });
-  assert.deepEqual(L(false, false), { kev: false, enisa: false, exploited: false });
+  assert.deepEqual(L(true, false), { kev: false, enisa: false, epss: true, exploited: true });
+  assert.deepEqual(L(false, true), { kev: false, enisa: false, epss: true, exploited: true });
+  assert.deepEqual(L(false, false), { kev: false, enisa: false, epss: true, exploited: false });
 });
 
 test("exploitedWait: no rows yet, in the to-do list's words, after the other reasons, each feed named once", () => {
@@ -497,13 +497,22 @@ function lookup(feed, vulns) {
   const state = { vulns, pass: 0, shown: {}, checked: false, unchecked: 0, feedRetry: 0, scheduled: 0, now: 0 };
   const refs = { [`${v}Map`]: { current: {} }, [`${v}Queried`]: { current: new Set() }, [`${v}Busy`]: { current: false }, [`${v}Again`]: { current: false },
     epssNoRow: { current: new Map() }, retry: { current: { schedule: () => { state.scheduled++; } } } };
+  const set = { [`set${S}Checked`]: (x) => { state.checked = x; if (!x) state.unchecked++; }, [`set${S}Pass`]: (f) => { state.pass = f(state.pass); queueMicrotask(render); } };
+  // The page's own reask, with the other two feeds' names left undefined.
+  const reask = (() => {
+    const at = pageSrc.indexOf("const reask=useCallback("), stop = pageSrc.indexOf("},[]);", at);
+    assert.ok(at > 0 && stop > at, "reask is found in pagesrc/repos/page.tsx");
+    const js = ts.transpileModule(pageSrc.slice(at, stop + 6), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+    const names = FEEDS.flatMap((f) => [`set${f.S}Checked`, `${f.v}Busy`, `${f.v}Again`, `${f.v}Queried`, `set${f.S}Pass`]).concat("epssNoRow");
+    const got = { ...refs, ...set };
+    return new Function("useCallback", ...names, `${js}\nreturn reask;`)((fn) => fn, ...names.map((n) => got[n]));
+  })();
   let deps, cleanup;
   const render = () => {
     const scope = {
       ...feed.consts, ...refs, Date: { now: () => state.now }, natsClient, vulns: state.vulns, feedRetry: state.feedRetry, [`${v}Pass`]: state.pass,
       runFeedPass: lib.runFeedPass, feedAnswered: () => {}, feedFailed: () => {},
-      [`set${S}Lookup`]: (x) => { state.shown = x; }, [`set${S}Checked`]: (x) => { state.checked = x; if (!x) state.unchecked++; },
-      [`set${S}Pass`]: (f) => { state.pass = f(state.pass); queueMicrotask(render); },
+      [`set${S}Lookup`]: (x) => { state.shown = x; }, ...set,
       useEffect: (fn, next) => {
         if (deps && next.every((d, i) => Object.is(d, deps[i]))) return;
         cleanup?.(); deps = next; cleanup = fn();
@@ -512,7 +521,7 @@ function lookup(feed, vulns) {
     new Function(...Object.keys(scope), effect)(...Object.values(scope));
   };
   render();
-  return { asks, state, reload: (next) => { state.vulns = next; render(); }, minute: () => { state.now += 60_000; state.feedRetry++; render(); }, settle: () => new Promise((r) => setTimeout(r, 5)) };
+  return { asks, state, reask: () => reask({ epss: "epss", kev7: "kev", enisa: "enisa" }[v]), reload: (next) => { state.vulns = next; render(); }, minute: () => { state.now += 60_000; state.feedRetry++; render(); }, settle: () => new Promise((r) => setTimeout(r, 5)) };
 }
 const finding = (i, id = `GHSA-${i}`) => ({ vulnerability_id: id, cve_urls: `https://nvd.nist.gov/vuln/detail/CVE-2025-${1000 + i}` });
 const findings = Array.from({ length: 185 }, (_, i) => finding(i));
@@ -591,6 +600,47 @@ test("EPSS: a CVE missing from a part answer is asked again once, then left with
   assert.equal(p.asks.length, 2);
 });
 
+// REQ-002 R-115: the table turned from empty to filled after both asks found nothing.
+test("EPSS: asked twice while its table was empty, then the table fills — every CVE is asked again, twice where it gives no score", async () => {
+  const p = lookup(EPSS, findings);
+  p.asks[0].answer([]);
+  await p.settle();
+  p.minute();
+  p.asks[1].answer([]);
+  await p.settle();
+  assert.equal(p.state.checked, true, "asked twice: checked, against an empty table");
+  p.reask();
+  assert.equal(p.state.checked, false, "unchecked at once");
+  await p.settle();
+  assert.equal(p.asks.length, 3);
+  assert.equal(p.asks[2].ids.length, 185, "every CVE again");
+  p.asks[2].answer(p.asks[2].ids.slice(1)); // one CVE EPSS does not score
+  await p.settle();
+  assert.equal(cves(p), 184);
+  assert.equal(p.state.checked, false, "its count starts again: one ask of the filled table is not enough");
+  p.minute();
+  assert.deepEqual(p.asks[3].ids, p.asks[2].ids.slice(0, 1));
+  p.asks[3].answer([]);
+  await p.settle();
+  assert.equal(p.state.checked, true);
+});
+
+test("EPSS: the table fills while a pass runs — that pass ends unchecked and every CVE is asked again", async () => {
+  const p = lookup(EPSS, findings);
+  p.reask();
+  await p.settle();
+  assert.equal(p.asks.length, 1, "not beside the running pass");
+  p.asks[0].answer([]);
+  await p.settle();
+  assert.equal(p.state.checked, false);
+  assert.equal(p.asks.length, 2);
+  assert.equal(p.asks[1].ids.length, 185);
+  p.asks[1].answer();
+  await p.settle();
+  assert.equal(cves(p), 185);
+  assert.equal(p.state.checked, true);
+});
+
 test("EPSS: a reload just after a part answer does not use up the repeat", async () => {
   const p = lookup(EPSS, findings);
   p.asks[0].answer(p.asks[0].ids.slice(0, 100));
@@ -622,4 +672,40 @@ test("EPSS: a retry that comes early waits its minute out", async () => {
   assert.equal(p.state.scheduled, 2, "the timer is started again");
   p.minute();
   assert.equal(p.asks.length, 2);
+});
+
+// R-115: the EPSS badge and the "EPSS ≥ 50%" tile, as the page computes them (feedChecked, then the mark).
+test("dashboardFeedLoading: EPSS with nothing to score is ready; with a CVE it waits for the second ask, a table with rows and an answer", () => {
+  const E = ({ scannedAny = true, scanned = true, seeded = true, manual = "none", rows = 0, hasCve = true, down = false, table = "rows" }) =>
+    lib.dashboardFeedLoading({ kevChecked: true, kevRows: 0, enisaChecked: true, enisaRows: 0,
+      epssChecked: lib.feedChecked({ scanned, scannedAny, seeded, manual }), epssRows: rows, epssWait: hasCve && (down || table !== "rows") }).epss;
+  // No finding at all: ready, whatever its table holds; not before the stored findings were read.
+  assert.equal(E({ scannedAny: false, scanned: false, hasCve: false, table: "empty" }), false);
+  assert.equal(E({ scannedAny: false, scanned: false, hasCve: false, table: "pending" }), false);
+  assert.equal(E({ scannedAny: false, scanned: false, hasCve: false, seeded: false }), true);
+  assert.equal(E({ scannedAny: false, scanned: false, manual: "pending" }), true);
+  // Asked once, the second ask due (firstRepeatDone is false): waits.
+  assert.equal(E({ scanned: false }), true);
+  // Asked twice: table empty, then refused, not known yet → waits; filled and no score → 0.
+  assert.equal(E({ table: "empty" }), true);
+  assert.equal(E({ down: true }), true);
+  assert.equal(E({ table: "pending" }), true);
+  assert.equal(E({}), false);
+  // Table filled since, not asked since: reask("epss") marked it unchecked before "rows" landed.
+  assert.equal(E({ scanned: false, table: "rows" }), true);
+  // A score it gave shows at once.
+  assert.equal(E({ scanned: false, rows: 1, table: "pending" }), false);
+});
+
+// R-116: the Feeds page's Grype row.
+test("grypeDbStatus: the reported build time and record count, never a stand-in", () => {
+  const S = (v) => lib.grypeDbStatus({ text: typeof v === "string" ? v : JSON.stringify(v) });
+  assert.equal(lib.GRYPE_DB_FRESH_H, 120);
+  assert.deepEqual(S({ built: "2026-12-24T06:30:00Z", rows: 912345, reason: "" }), { built: Date.UTC(2026, 11, 24, 6, 30), rows: 912345, reason: "" });
+  assert.deepEqual(S({ built: "2026-12-24T06:30:00Z", rows: null, reason: "not counted" }), { built: Date.UTC(2026, 11, 24, 6, 30), rows: null, reason: "not counted" });
+  assert.deepEqual(S({ built: "", rows: null, reason: "no copy yet" }), { built: null, rows: null, reason: "no copy yet" });
+  assert.match(lib.grypeDbStatus(null).reason, /^not reported: the SBOM scans connection/);
+  for (const bad of ["", "nope", "null", "[]", "7", "{}", JSON.stringify({ built: "yesterday", rows: 3 })]) assert.deepEqual(S(bad), { built: null, rows: null, reason: "not readable" });
+  assert.deepEqual(lib.grypeDbStatus({ text: undefined }), { built: null, rows: null, reason: "not readable" });
+  for (const rows of ["867585", -1, 1.5]) assert.equal(S({ built: "2026-12-24T06:30:00Z", rows }).rows, null);
 });

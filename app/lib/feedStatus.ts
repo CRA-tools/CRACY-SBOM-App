@@ -189,12 +189,14 @@ export function manualFeedState<K extends string>(keys: readonly K[], got: ({ ro
  * arrived (a pass part-way, or one that failed after some rows, R-108) — the *Exploited (KEV)*
  * tile, the Coverage header's "{n} actively exploited" and its "✓ none known-exploited", never a CISA-only
  * count or all-clear (product owner, answer A, 2026-12-19, over the whole Dashboard); also while either
- * holds no rows (`kevEmpty`/`enisaEmpty`, T2223).
+ * holds no rows (`kevEmpty`/`enisaEmpty`). `epss` (R-115) while no EPSS row arrived and either it
+ * is unchecked or `epssWait`: a finding has a CVE, and EPSS is unavailable or not known to hold rows. With
+ * nothing to score it is checked, so it never waits.
  */
-export function dashboardFeedLoading(o: { kevChecked: boolean; kevRows: number; enisaChecked: boolean; enisaRows: number; kevEmpty?: boolean; enisaEmpty?: boolean }): { kev: boolean; enisa: boolean; exploited: boolean } {
+export function dashboardFeedLoading(o: { kevChecked: boolean; kevRows: number; enisaChecked: boolean; enisaRows: number; kevEmpty?: boolean; enisaEmpty?: boolean; epssChecked?: boolean; epssRows?: number; epssWait?: boolean }): { kev: boolean; enisa: boolean; epss: boolean; exploited: boolean } {
   const kev = !o.kevChecked && o.kevRows === 0, enisa = !o.enisaChecked && o.enisaRows === 0;
   // An empty CISA KEV or ENISA EUVD (no rows yet) is no all-clear either (T2223).
-  return { kev, enisa, exploited: !o.kevChecked || !o.enisaChecked || !!o.kevEmpty || !!o.enisaEmpty };
+  return { kev, enisa, epss: !o.epssRows && (!o.epssChecked || !!o.epssWait), exploited: !o.kevChecked || !o.enisaChecked || !!o.kevEmpty || !!o.enisaEmpty };
 }
 
 /**
@@ -413,4 +415,28 @@ export function threatIntelEmpty(o: { findings: number; notMatched: { words: str
   if (o.notMatched.words) return { words: [o.notMatched.partial, o.notMatched.words].filter(Boolean).join(" · "), noCves: false };
   if (o.findings > 0) return { words: TI_NO_CVES, noCves: true };
   return { words: TI_NO_FINDINGS, noCves: false };
+}
+
+/** Grype's own age limit for its vulnerability database: 5 days (REQ-002 R-116). */
+export const GRYPE_DB_FRESH_H = 120;
+
+/** The Feeds page's Grype row: the build time (ms) and record count reported, null where not known, and why. */
+export interface GrypeDb { built: number | null; rows: number | null; reason: string }
+
+/**
+ * What the SBOM scans connection last reported of the vulnerability database (REQ-002 R-116;
+ * ThreatIntelFeed.md "The Grype row"): `row` is the newest report's text, null when there is none (a
+ * new install, or an organisation without that connection). The text is JSON,
+ * `{"built":"<RFC 3339>","rows":<n|null>,"reason":"<words>"}`. Never a stand-in for a value not reported.
+ */
+export function grypeDbStatus(row: { text: unknown } | null): GrypeDb {
+  const no = (reason: string): GrypeDb => ({ built: null, rows: null, reason });
+  if (!row) return no("not reported: the SBOM scans connection reports it, and it has not in this organisation");
+  let v: any;
+  try { v = typeof row.text === "string" ? JSON.parse(row.text) : null; } catch { v = null; }
+  if (!v || typeof v !== "object" || Array.isArray(v)) return no("not readable");
+  const reason = typeof v.reason === "string" ? v.reason : "";
+  const built = typeof v.built === "string" && v.built ? Date.parse(v.built) : NaN;
+  if (Number.isNaN(built)) return no(reason || "not readable");
+  return { built, rows: Number.isSafeInteger(v.rows) && v.rows >= 0 ? v.rows : null, reason };
 }

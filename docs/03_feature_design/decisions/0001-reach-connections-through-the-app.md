@@ -41,4 +41,4 @@ builds a connection subject for the broker again.
   "Run scan now" usually reports that the scan is running on the edge rather than its
   result (plan P3). The scan itself is unaffected.
 - The live-update signal (`subscribe`) can stay silent in an app (plan P2), so the page
-  also polls the newest row of its signal tables every 60 s.
+  also polls the newest row of its signal tables every 10 s (60 s until decision 0006).

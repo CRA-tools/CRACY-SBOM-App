@@ -1100,14 +1100,91 @@ test("An uploaded SBOM's newest scan row is found by its id, any file name; othe
   assert.equal(got[C].scan_xuid, "c1", "spaces around the source_url are trimmed");
 });
 
-test("A waiting Run scan ends at a scan row with another scan_xuid or a newer match, not before (T1937)", () => {
-  const w = { sx: "a1", at: "2026-12-17T04:00:00Z" };
-  assert.equal(lib.sbomScanEnded(w, "a1", "2026-12-17T04:00:00Z"), false, "nothing new yet");
-  assert.equal(lib.sbomScanEnded(w, "", ""), false, "no row at all yet");
-  assert.equal(lib.sbomScanEnded(w, "a2", "2026-12-17T04:00:00Z"), true, "a new scan row, failed or ok");
-  assert.equal(lib.sbomScanEnded(w, "a1", "2026-12-17T04:05:00Z"), true, "a newer match");
-  assert.equal(lib.sbomScanEnded({ sx: "", at: "" }, "a1", ""), true, "the first scan row of a never-scanned SBOM");
-  assert.equal(lib.sbomScanEnded({ sx: "", at: "" }, "", ""), false);
+test("A row's time: numbers of any unit, and times read as UTC (decision 0006)", () => {
+  const ms = Date.UTC(2026, 11, 24, 14, 0, 0);
+  for (const v of [ms, ms / 1000, ms * 1000, String(ms * 1e6), "2026-12-24 14:00:00.000000", "2026-12-24T14:00:00Z", "2026-12-24T15:00:00+01:00"]) assert.equal(Math.round(lib.rowTime(v)), ms, String(v));
+  for (const v of ["", null, undefined, "soon"]) assert.equal(lib.rowTime(v), 0);
+});
+
+test("A scan runs while its newest row is scanning and within the time limit its words carry (decision 0006)", () => {
+  const at = 1e12, row = { status: "scanning", words: "60", at };
+  assert.equal(lib.scanRunning(row, at + 1000), true);
+  assert.equal(lib.scanRunning(row, at + 119_000), true, "the limit and a minute");
+  assert.equal(lib.scanRunning(row, at + 121_000), false, "a connector that died writes no end");
+  assert.equal(lib.scanRunning({ ...row, words: "" }, at + 650_000), true, "no limit in words: 600 s");
+  for (const status of ["ok", "failed", "cancelled"]) assert.equal(lib.scanRunning({ ...row, status }, at + 1000), false, status);
+  assert.equal(lib.scanRunning(undefined, at), false);
+});
+
+test("What this tab started waits for a new outcome, a newer Metadata row or the limit (decision 0006)", () => {
+  const kv = {}, store = { getItem: (k) => kv[k] ?? null, setItem: (k, v) => { kv[k] = v; } };
+  lib.rememberStart(store, "a", { sx: "a1", at: 100, until: 5000 }, 1000);
+  lib.rememberStart(store, "b", { sx: "", at: 0, until: 9000 }, 1000);
+  assert.deepEqual(Object.keys(lib.startedScans(store, 2000)), ["a", "b"], "kept over a reload of the page");
+  assert.deepEqual(Object.keys(lib.startedScans(store, 5000)), ["b"], "the limit passed");
+  assert.deepEqual(lib.startedScans(null, 1), {});
+  assert.deepEqual(lib.startedScans({ getItem: () => "{broken" }, 1), {});
+  const s = { sx: "a1", at: 100, until: 5000 };
+  assert.equal(lib.startEnded(s, "a1", 100), false, "nothing new yet");
+  assert.equal(lib.startEnded(s, "", 0), false, "no row at all");
+  assert.equal(lib.startEnded(s, "a2", 100), true, "a new outcome, ok or failed");
+  assert.equal(lib.startEnded(s, "a1", 101), true, "a newer Metadata row");
+  assert.equal(lib.startEnded({ sx: "", at: 0, until: 5000 }, "a1", 0), true, "the first outcome of a never-scanned source");
+});
+
+test("Scanning… reads on a running row, a start of this tab, and a result still being read (decision 0006)", () => {
+  const now = 1e12, keys = (o) => [...lib.scanningKeys({ runs: {}, outcomes: {}, metaAt: {}, started: {}, settling: [], now, ...o })].sort();
+  assert.deepEqual(keys({}), []);
+  assert.deepEqual(keys({ runs: { r: { status: "scanning", words: "60", at: now - 1000 }, done: { status: "ok", words: "", at: now } } }), ["r"], "started anywhere: another tab, the poll");
+  const started = { s: { sx: "s1", at: 5, until: now + 1 } };
+  assert.deepEqual(keys({ started, outcomes: { s: { scan_xuid: "s1" } }, metaAt: { s: 5 } }), ["s"]);
+  assert.deepEqual(keys({ started, runs: { s: { status: "cancelled", words: "", at: now } } }), ["s"], "a cancelled row ends no wait");
+  assert.deepEqual(keys({ started, outcomes: { s: { scan_xuid: "s2" } } }), []);
+  assert.deepEqual(keys({ started, now: now + 2 }), []);
+  assert.deepEqual(keys({ settling: ["x"] }), ["x"]);
+});
+
+test("A read is whole when each table holds its total, all of this scan (decision 0006)", () => {
+  const rows = (n, at) => Array.from({ length: n }, () => ({ _system_ts: at }));
+  const prev = Date.UTC(2026, 11, 24), now = prev + 60_000;
+  assert.equal(lib.wholeRead([{ total: "0", rows: [] }, { total: "0", rows: [] }], 0), true, "an empty scan");
+  assert.equal(lib.wholeRead([{ total: "22", rows: [] }, { total: "21", rows: rows(21, now) }, { total: "144", rows: rows(144, now) }], 0), false, "0 packages · 21 rels · 144 vulns");
+  assert.equal(lib.wholeRead([{ total: "22", rows: rows(22, now) }, { total: "21", rows: rows(21, now) }, { total: undefined, rows: [] }], 0), true, "no vulnerability total: not matched");
+  assert.equal(lib.wholeRead([{ total: "2", rows: [...rows(1, now), ...rows(1, prev)] }], prev), false, "one row is the scan before");
+  assert.equal(lib.wholeRead([{ total: "2", rows: rows(2, now) }], prev), true);
+});
+
+test("A scan that is not whole keeps the last one shown, for a bounded time (decision 0006)", () => {
+  const at = (o) => lib.readShown({ whole: false, fresh: true, waitedMs: 0, last: true, ...o });
+  assert.equal(at({ whole: true }), "new");
+  assert.equal(at({}), "last");
+  assert.equal(at({ last: false }), "none", "a first scan: Scanning… in place of the counts");
+  assert.equal(at({ waitedMs: lib.SETTLE.forMs }), "new", "the bound: never waits for ever");
+  assert.equal(at({ fresh: false, last: false }), "new", "an old scan with missing rows shows what there is");
+});
+
+test("A new scan's counts and its row on Sources change in one step, within the bound (decision 0006)", () => {
+  const { okMs, forMs, youngMs } = lib.SETTLE, now = 1e12;
+  const held = (o) => lib.heldForRow({ runAt: 0, awaited: false, fresh: true, metaAt: now, waitedMs: 0, ...o });
+  assert.equal(held({}), false, "nothing runs");
+  assert.equal(held({ runAt: now - 9000 }), true, "Metadata before `ok`: the row still says the scan runs");
+  assert.equal(held({ runAt: now + 1 }), false, "a scan runs again: the scan before it is shown");
+  assert.equal(held({ awaited: true }), true, "`ok` seen, the read after it not ended");
+  assert.equal(held({ awaited: true, fresh: false }), false, "an old Metadata row is the scan before");
+  assert.equal(held({ awaited: true, runAt: now - 9000, waitedMs: forMs }), false, "the bound");
+
+  const read = (o) => lib.okRead({ since: now, began: now + okMs, meta: true, now: now + okMs + 200, ...o });
+  assert.equal(read({}), true);
+  assert.equal(read({ began: now + 600 }), false, "a read that began too early may miss its rows");
+  assert.equal(read({ meta: false }), false, "`ok` before its Metadata row: still Scanning…");
+  assert.equal(read({ meta: false, now: now + forMs }), true, "within the bound");
+
+  const waits = (o) => lib.okAwaits({ opened: false, okAt: now, startAt: now - 9000, shownAt: 0, now, ...o });
+  assert.equal(waits({}), true);
+  assert.equal(waits({ shownAt: now - 100 }), false, "its rows are already shown: never back to Scanning…");
+  assert.equal(waits({ shownAt: now - 90_000 }), true, "the scan before is shown");
+  assert.equal(waits({ opened: true, okAt: now - youngMs }), false, "a page opened on an old result");
+  assert.equal(waits({ opened: true }), true, "a page opened just after it ended");
 });
 
 test("The Uploaded SBOMs card reads its newest scan row: read newest first, its failure in words (T1937, T2030, T2036)", () => {
@@ -1116,7 +1193,7 @@ test("The Uploaded SBOMs card reads its newest scan row: read newest first, its 
   const q = lib.analyserRowsQuery("scan", true);
   assert.deepEqual(q.filter, { op: "=", field: "analyser", value: "scan" }, "the scan rows' own query");
   assert.deepEqual(q.order_by, [{ target: { field: "_system_ts" }, direction: "DESC" }], "newest first");
-  assert.equal(q.limit, 2000);
+  assert.equal(q.limit, 4000, "two rows a scan: scanning, then its result");
   const o = lib.analyserRowsQuery("scan", false);
   assert.deepEqual(o.filter, { op: "!=", field: "analyser", value: "scan" }, "every other row, in a query of its own");
   assert.deepEqual(o.order_by, q.order_by);
@@ -1202,4 +1279,41 @@ test("A Remove's question names the no-longer-scanned entries beneath its addres
   // Nothing beneath: the question carries no tail.
   assert.deepEqual(lib.beneath(gone, "https://github.com/x/z"), []);
   assert.equal(lib.alsoGoes([]), "");
+});
+
+test("a card shows the exploited count it has, and no all-clear over missing or unmatched rows", () => {
+  const o = { loaded: true, partial: false, wait: false, listed: 0, cves: 3, unmatched: false };
+  assert.equal(lib.cardExploited(o), "clear");
+  assert.equal(lib.cardExploited({ ...o, listed: 2 }), "count");
+  assert.equal(lib.cardExploited({ ...o, partial: true }), "");
+  assert.equal(lib.cardExploited({ ...o, partial: true, listed: 2 }), "count");
+  assert.equal(lib.cardExploited({ ...o, unmatched: true }), "");
+  assert.equal(lib.cardExploited({ ...o, wait: true }), "wait");
+  assert.equal(lib.cardExploited({ ...o, wait: true, cves: 0 }), "clear");
+  assert.equal(lib.cardExploited({ ...o, wait: true, unmatched: true }), "");
+  assert.equal(lib.cardExploited({ ...o, loaded: false, listed: 2 }), "");
+});
+
+test("a card with rows missing and no vulnerability row read is not called clean", () => {
+  assert.equal(lib.cardNoClean(true, 0), true);
+  assert.equal(lib.cardNoClean(true, 4), false);
+  assert.equal(lib.cardNoClean(false, 0), false);
+});
+
+test("a source's page with rows missing does not say that none were found", () => {
+  assert.equal(lib.noVulnsWords("", false), "No vulnerabilities found in this scan.");
+  assert.equal(lib.noVulnsWords("", true), "Some rows of this scan did not arrive. Run the scan again.");
+  assert.equal(lib.noVulnsWords("Not matched yet", true), "Not matched yet");
+  assert.equal(lib.exploitedTile({ wait: false, partial: true, count: 0 }), "—");
+  assert.equal(lib.exploitedTile({ wait: false, partial: true, count: 2 }), "2");
+  assert.equal(lib.exploitedTile({ wait: false, partial: false, count: 0 }), "0");
+  assert.equal(lib.exploitedTile({ wait: true, partial: true, count: 0 }), "…");
+  // Packages, Relationships and Vulns: the scan's own total, as on the card; never a plain 0.
+  assert.equal(lib.sourceTotal(true, 0, "144"), "144");
+  assert.equal(lib.sourceTotal(true, 30, "144"), "144");
+  assert.equal(lib.sourceTotal(true, 3, undefined), "3");
+  assert.equal(lib.sourceTotal(true, 0, undefined), "—");
+  assert.equal(lib.sourceTotal(true, 0, "0"), "—");
+  assert.equal(lib.sourceTotal(false, 0, "0"), "0");
+  assert.equal(lib.sourceTotal(false, 12, "9"), "12");
 });

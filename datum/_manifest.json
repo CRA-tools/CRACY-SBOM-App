@@ -21,6 +21,7 @@
     "CRACY SBOM/remediation status.json",
     "CRACY SBOM/sbom.json",
     "CRACY SBOM/sbom exports.json",
+    "CRACY SBOM/sbom/Grype database.json",
     "CRACY SBOM/sbom/Repo_Rel_scanned.json",
     "CRACY SBOM/sbom/Repo_grype_scanned.json",
     "CRACY SBOM/sbom/Repo_meta_scanned.json",
